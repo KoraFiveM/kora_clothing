@@ -1,7 +1,7 @@
 -- Config.rotateMode: controls-mode drags (client/rotate.lua) start, rotate from the look
 -- control, stop on release / cancel / safety timeout / close, and always give NUI
 -- focus and the cursor back; the NUI callbacks and the open payload follow the mode.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local handlers = {}
 _G.RegisterNetEvent = function(name, fn) handlers[name] = fn end

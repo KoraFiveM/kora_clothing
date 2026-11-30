@@ -1,0 +1,75 @@
+{
+  "resource": "kora_clothing",
+  "standardsRevision": "2026-11-12.2",
+  "realms": {
+    "client": [
+      "client/camera.lua",
+      "client/client.lua",
+      "client/quicktoggle.lua",
+      "client/rotate.lua",
+      "fft_hooks.lua"
+    ],
+    "server": [
+      "fft_hooks_server.lua",
+      "kora_versioncheck.lua",
+      "server/persistence.lua",
+      "server/schema.lua",
+      "server/server.lua"
+    ],
+    "shared": [
+      "config.lua",
+      "shared/components.lua"
+    ],
+    "manifest": [
+      "fxmanifest.lua"
+    ],
+    "test": [
+      ".workspace/test/harness.lua",
+      ".workspace/test/smoke/apply_skin_bounds.lua",
+      ".workspace/test/smoke/barber_top.lua",
+      ".workspace/test/smoke/camera_bones.lua",
+      ".workspace/test/smoke/camera_category.lua",
+      ".workspace/test/smoke/camera_zoom.lua",
+      ".workspace/test/smoke/head_overlays.lua",
+      ".workspace/test/smoke/login_hair_colour.lua",
+      ".workspace/test/smoke/login_reconcile.lua",
+      ".workspace/test/smoke/quicktoggle.lua",
+      ".workspace/test/smoke/radar_hide.lua",
+      ".workspace/test/smoke/rotate_control.lua",
+      ".workspace/test/smoke/rotate_end.lua",
+      ".workspace/test/smoke/rotate_lock.lua",
+      ".workspace/test/smoke/security.lua",
+      ".workspace/test/smoke/session_open.lua",
+      ".workspace/test/smoke/shop_interaction.lua",
+      ".workspace/test/smoke/shop_zones.lua",
+      ".workspace/test/smoke/stock_compat.lua",
+      ".workspace/test/smoke/tattoo_peds.lua",
+      ".workspace/test/smoke/tattoo_stacking.lua",
+      ".workspace/test/smoke/tattoo_undress.lua",
+      "tests/qa.lua"
+    ]
+  },
+  "exclude": [
+    ".git/*",
+    ".github/*",
+    ".workspace/standards/*",
+    "node_modules/*",
+    "**/node_modules/*",
+    "vendor/*",
+    "**/vendor/*",
+    "web/*",
+    "ui/*",
+    "html/*",
+    "dist/*",
+    "artifacts/*",
+    "runtime/*",
+    "txData/*",
+    "storage/*",
+    "stream/*",
+    "docs/*",
+    "__pycache__/*",
+    "modules/lookup/data/*"
+  ],
+  "project": "Kora Framework",
+  "copyright": "Copyright © 2026 Kora Framework"
+}

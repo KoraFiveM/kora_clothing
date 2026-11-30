@@ -1,6 +1,6 @@
 -- Shop registration: target hint mapping (Config.showTargetHints), sprite
 -- anchoring, and the optional text prompt mode (Config.interactionMode).
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.vector4 = function(x, y, z, w) return { x = x, y = y, z = z, w = w } end
 _G.vector3 = function(x, y, z) return { x = x, y = y, z = z } end

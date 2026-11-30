@@ -1,6 +1,6 @@
 -- The radar fallback: when kora_hud is not running, an open clothing menu hides
 -- the minimap and a close restores it. Gated by Config.hideRadarInMenu.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local handlers = {}
 _G.RegisterNetEvent = function(name, fn) handlers[name] = fn end

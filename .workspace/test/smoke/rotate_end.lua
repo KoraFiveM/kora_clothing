@@ -1,6 +1,6 @@
 -- Config.rotateDragGuard defaults on, is sent with the open payload, and the
 -- rotateEnd NUI callback settles the orbit where it is.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local handlers = {}
 _G.RegisterNetEvent = function(name, fn) handlers[name] = fn end

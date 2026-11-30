@@ -1,7 +1,7 @@
 -- Stock qb-clothing compat: loadOutfit overlay (never swaps the model),
 -- loadPlayerClothing, qb-clothes:loadSkin, exports, openMenu, radialmenu
 -- aliases, onMenuClose, plus the own-data-only server handlers.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local handlers, commands, exported, triggered, notices = {}, {}, {}, {}, {}
 _G.GetCurrentResourceName = function() return 'kora_clothing' end

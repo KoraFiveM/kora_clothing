@@ -2,7 +2,7 @@
 -- Shoes) in the barber / hairdresser menu: preview only, restored on every way
 -- out of the menu. Also the open path: refused with a message while downed, and
 -- a session left without its screen is cleared instead of blocking every open.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local netEvents, nuiCallbacks, stopHandlers, threads, messages, triggered, notices = {}, {}, {}, {}, {}, {}, {}
 _G.RegisterNetEvent = function(name, fn) netEvents[name] = fn end

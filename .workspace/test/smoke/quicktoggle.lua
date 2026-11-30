@@ -1,6 +1,6 @@
 -- /c <part> quick toggles: remove, restore exactly, stale-change protection,
 -- aliases, blocked states, usage, visor pairs, disabled feature.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local commands, messages = {}, {}
 local suggestions = {}

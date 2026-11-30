@@ -5,7 +5,7 @@
 -- re-fire on a resource restart, only on an actual fresh login. Proves the
 -- reconcile fires purely off LocalPlayer.state['kora_core:loggedIn'] already
 -- being true at chunk load.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.GetCurrentResourceName = function() return 'kora_clothing' end
 _G.AddEventHandler = function() end

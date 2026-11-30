@@ -1,6 +1,6 @@
 -- Tattoo studio undress buttons: preview only, and every way out of the menu
 -- (confirm, cancel/Esc, death, resource stop) puts the original clothing back.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local netEvents, nuiCallbacks, stopHandlers, threads, messages, triggered = {}, {}, {}, {}, {}, {}
 _G.RegisterNetEvent = function(name, fn) netEvents[name] = fn end

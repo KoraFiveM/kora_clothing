@@ -13,7 +13,7 @@
 -- native return values), not FiveM-specific runtime behaviour -- unlike
 -- security.lua's source-shape assertions, actually running the clamping code
 -- is the only way to catch an off-by-one in it.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.GetCurrentResourceName = function() return 'kora_clothing' end
 _G.AddEventHandler = function() end
