@@ -1,6 +1,6 @@
 -- Eyebrows (overlay 2) and facial hair (overlay 1): config gating, defaults for
 -- old saves, the barber/creator merge, and the client applying them.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.GetCurrentResourceName = function() return 'kora_clothing' end
 _G.AddEventHandler = function() end

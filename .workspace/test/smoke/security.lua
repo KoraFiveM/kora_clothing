@@ -1,8 +1,8 @@
 -- Source-contract coverage for security/UX boundaries that need an FXServer
 -- to exercise at runtime -- these assertions inspect the public transport
 -- shape instead of pretending a plain Lua process can emulate Cfx natives.
--- Same convention as kora_inventory/test/smoke/security.lua.
-local H = dofile('test/harness.lua')
+-- Same convention as kora_inventory/.workspace/test/smoke/security.lua.
+local H = dofile('.workspace/test/harness.lua')
 
 local function read(path)
     local file = assert(io.open(path, 'r'))

@@ -1,7 +1,7 @@
 -- Bone-based head/feet framing and the ground clamp. Pure arithmetic, no natives.
 -- Anchor (spine) at z=1.0. A standing male is about head 1.68, feet 0.1; a
 -- shorter female about head 1.55, feet 0.1, and the ped may be at any world z.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.vector4 = function(x, y, z, w) return { x = x, y = y, z = z, w = w } end
 _G.vector3 = function(x, y, z) return { x = x, y = y, z = z } end

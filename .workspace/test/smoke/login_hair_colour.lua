@@ -1,7 +1,7 @@
 -- Saved hair colour must survive a login: the tint is set AFTER the head blend
 -- data (which drops an earlier tint), and re-asserted after the spawn flow
 -- when Config.loginColourReapply is on, without clobbering a fitting room.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.GetCurrentResourceName = function() return 'kora_clothing' end
 _G.AddEventHandler = function() end

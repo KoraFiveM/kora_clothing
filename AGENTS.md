@@ -1,6 +1,6 @@
 # kora_clothing agent guide
 
-kora_clothing is the Kora FiveM clothing, appearance, barber, tattoo and outfit wardrobe resource, using a private fitting-room routing bucket and a React NUI. It provides `qb-clothing` for compatibility. Layout: `config.lua` (shared config), `shared/components.lua` (component and prop catalogue, skin sanitising helpers), `server/` (schema, persistence bootstrap, sessions, pricing, compatibility callbacks), `client/` (session and NUI owner, camera, rotation, quick toggles), `web/` (NUI source, built into `web/build/`), `locales/`, `test/` (Lua smoke tests) and `tests/` (kora_qa features).
+kora_clothing is the Kora FiveM clothing, appearance, barber, tattoo and outfit wardrobe resource, using a private fitting-room routing bucket and a React NUI. It provides `qb-clothing` for compatibility. Layout: `config.lua` (shared config), `shared/components.lua` (component and prop catalogue, skin sanitising helpers), `server/` (schema, persistence bootstrap, sessions, pricing, compatibility callbacks), `client/` (session and NUI owner, camera, rotation, quick toggles), `web/` (NUI source, built into `web/build/`), `locales/`, `.workspace/test/` (Lua smoke tests) and `tests/` (kora_qa features).
 
 ## Documentation
 
@@ -14,7 +14,7 @@ Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`
 
 ## Shared contribution standards
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before editing. Humans and agents follow
+Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before editing. Humans and agents follow
 the same Kora standards and self-contained local Lua checks. Preserve the domain
 constraints above and in module guides; record policy conflicts explicitly.
 

@@ -1,6 +1,6 @@
 -- Tattoo stacking: the same tattoo id repeated is kept (up to Config.tattoo.maxStack),
 -- validated and priced per added instance, and survives persistence/skin matching.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local function read(path)
     local file = assert(io.open(path, 'r'))

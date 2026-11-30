@@ -1,5 +1,5 @@
 -- Config.rotatePointerLock defaults on and is sent with the NUI open payload.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local handlers = {}
 _G.RegisterNetEvent = function(name, fn) handlers[name] = fn end

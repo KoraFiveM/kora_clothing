@@ -3,7 +3,7 @@
 -- the artist stands on the floor, "Get tattooed" opens the studio, the shop's
 -- storefront zone is down while the artist is there and back when it is gone,
 -- the artist is faded while the studio is open, config changes rebuild it.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 local netEvents, stopHandlers, threads, requests = {}, {}, {}, {}
 _G.RegisterNetEvent = function(name, fn) netEvents[name] = fn end

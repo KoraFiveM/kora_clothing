@@ -1,6 +1,6 @@
 -- Execute the real server handlers with controlled SQL waits. Bucket natives
 -- only record arguments; this checks Lua session ownership, not live Cfx effects.
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 vector3 = function(x, y, z) return { x = x, y = y, z = z } end
 vector4 = function(x, y, z, w) return { x = x, y = y, z = z, w = w } end
 dofile('config.lua')

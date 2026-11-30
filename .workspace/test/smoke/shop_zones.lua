@@ -8,7 +8,7 @@
 --
 -- Also guards map-legend grouping: matching named categories collapse every
 -- branch of a service beneath one heading (see kora_lib/modules/blips/docs.md).
-local H = dofile('test/harness.lua')
+local H = dofile('.workspace/test/harness.lua')
 
 _G.vector4 = function(x, y, z, w) return { x = x, y = y, z = z, w = w } end
 _G.vector3 = function(x, y, z) return { x = x, y = y, z = z } end
