@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'kora_clothing'
-author 'qbcore2'
+author 'Jamie'
 version '1.0.0'
 description 'Clothing, appearance and outfit wardrobe with a private fitting-room bucket'
 
