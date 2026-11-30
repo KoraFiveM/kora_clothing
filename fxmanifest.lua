@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'kora_clothing'
-author 'qbcore2'
-version '0.2.2'
+author 'Jamie'
+version '1.0.0'
 description 'Clothing, appearance and outfit wardrobe with a private fitting-room bucket'
 
 -- Speaks the REAL qb-clothing wire protocol directly (net events + callback

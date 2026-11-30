@@ -11,6 +11,7 @@ _G.GetCurrentResourceName = function() return 'kora_clothing' end
 local logged = {}
 _G.Kora = {
     notify = { send = function(p) messages[#messages + 1] = p end },
+    stream = { loadAnimDict = function(dict) return dict end },
     logging = { error = function(event, message, fields) logged[#logged + 1] = { level = 'error', event = event, message = message, fields = fields } end },
 }
 _G.joaat = function(v) return v end
