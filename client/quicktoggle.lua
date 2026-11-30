@@ -158,10 +158,7 @@ local function playAnim(ped, part)
     if c.animations ~= true or not part.animDict or part.animDict == '' then return end
     if IsPedInAnyVehicle(ped, false) and c.animationsInVehicle ~= true then return end
     if not DoesAnimDictExist(part.animDict) then return end
-    RequestAnimDict(part.animDict)
-    local waited = 0
-    while not HasAnimDictLoaded(part.animDict) and waited < 1000 do Wait(25); waited = waited + 25 end
-    if not HasAnimDictLoaded(part.animDict) then return end
+    if not Kora.stream.loadAnimDict(part.animDict, nil, { timeout = 1000 }) then return end
     local ms = tonumber(part.animMs) or 1500
     TaskPlayAnim(ped, part.animDict, part.animClip, 8.0, -8.0, ms, 48, 0.0, false, false, false)
     Wait(math.floor(ms * 0.5))
