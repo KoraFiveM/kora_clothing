@@ -36,11 +36,11 @@ Clothing, appearance and outfit wardrobe for the Kora framework, with shops, bar
 
 Settings live in `config.lua` (`Config.services`, `Config.wardrobe`, `Config.bucket`, shops and tattoos). Debug output is off by default.
 
-Full documentation: [docs/](docs/index.md).
+Full documentation: [docs/](.workspace/docs/index.md).
 
 ## Compatibility
 
-`kora_clothing` `provide`s `qb-clothing` and has adapters for `qb-multicharacter` and `qb-radialmenu` callers. See [docs/compatibility.md](docs/compatibility.md).
+`kora_clothing` `provide`s `qb-clothing` and has adapters for `qb-multicharacter` and `qb-radialmenu` callers. See [docs/compatibility.md](.workspace/docs/compatibility.md).
 
 ## Licence
 
