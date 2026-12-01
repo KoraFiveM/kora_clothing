@@ -160,7 +160,7 @@ H.ok(not contains(clearedProps, 0), 'a valid, specified prop is not cleared')
 H.ok(contains(clearedProps, 1) and contains(clearedProps, 2), 'unspecified prop slots are still cleared as before')
 
 -- A component slot with ZERO variations for this model (e.g. a slot the
--- current model simply doesn't have) must be skipped entirely, not forced
+-- current model doesn't have) must be skipped entirely, not forced
 -- to a "drawable 0" that GetNumberOfPedDrawableVariations already said
 -- doesn't exist either.
 componentCalls = {}

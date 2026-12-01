@@ -32,7 +32,7 @@ Pass an options table as the final argument to a play function. Omit the table o
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `Config.tattoos` | table[] | The tattoo catalogue: `id, label, group, collection, male?, female?, price`. Entries missing one gender's overlay simply do not appear for that model. |
+| `Config.tattoos` | table[] | The tattoo catalogue: `id, label, group, collection, male?, female?, price`. Entries missing one gender's overlay do not appear for that model. |
 | `Config.tattoo.allowStacking / maxStack / stackPriceMultiplier` | boolean / integer(1–10) / number | Whether a tattoo can be applied more than once, the cap, and the price multiplier for extra instances. |
 | `Config.tattoo.undress` | table | `enabled` (preview buttons), `previewInCreator`, `autoUndressOnOpen` (parts bared on open), `parts` (per-part male/female bare drawables and cleared prop slots). |
 | `Config.tattoo.peds` | table | `enabled` (artist peds, default on), `alpha` (fade while in studio), `scopeRadius`, `model`, `scenario`. Per-shop overrides live on `Config.shops[n].tattooPed`. |

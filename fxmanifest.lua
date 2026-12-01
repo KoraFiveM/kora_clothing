@@ -37,7 +37,7 @@ server_scripts {
     'server/persistence.lua',
     'server/server.lua',
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true.
-    'fft_hooks_server.lua'
+    'server/fft_hooks_server.lua'
 }
 
 client_scripts {
@@ -47,7 +47,7 @@ client_scripts {
     'client/quicktoggle.lua',
     'client/client.lua',
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true.
-    'fft_hooks.lua'
+    'client/fft_hooks.lua'
 }
 
 ui_page 'web/build/index.html'
@@ -59,6 +59,6 @@ files {
 }
 
 -- kora_qa: Gherkin test scenarios (converted legacy tests), see [kora]/kora_qa/README.md
-qa_feature 'tests/*.feature'
+qa_feature '.workspace/qa/*.feature'
 
-server_script 'kora_versioncheck.lua'
+server_script 'server/kora_versioncheck.lua'

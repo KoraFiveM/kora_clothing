@@ -3,7 +3,7 @@
 -- assert on their arguments (isCoordsLike, ">= 3 points" -- see
 -- kora_target/client/state.lua), and those asserts fire at chunk load inside a
 -- CreateThread, where the failure is a line in the server console and a shop
--- that simply never opens. Checking the config's shape here is what turns that
+-- that never opens. Checking the config's shape here is what turns that
 -- into a test failure instead.
 --
 -- Also guards map-legend grouping: matching named categories collapse every

@@ -190,7 +190,7 @@ local function nearShop(src, shop)
     -- (kora_target measures from the point aimed at, usually the counter's
     -- near face), so a player normally stands in front of the zone, not in it.
     -- Requiring the player to be inside the footprint refused those requests
-    -- without a word and the menu simply did not open. The same reach plus one
+    -- without a word and the menu did not open. The same reach plus one
     -- metre of slack (as for zone-less shops) is allowed from the zone volume.
     local reach = (tonumber(Config.interactDistance) or 2.0) + 1.0
 
@@ -755,7 +755,7 @@ Kora.events.register('kora_clothing:server:confirmSession', function(src, payloa
     -- Priced for every mode except the one-time free "firstCharacter" fitting
     -- -- NOT just 'shop'. A live component editor is otherwise identical
     -- between shop/wardrobe sessions, so gating payment on the mode label
-    -- alone would let a player dress in brand-new items for free simply by
+    -- alone would let a player dress in brand-new items for free by
     -- opening the wardrobe instead of a shop. Also skipped when `before` is
     -- nil (no playerskins row exists yet outside the firstCharacter flow --
     -- e.g. a pre-existing citizen from before kora_clothing was installed, or a

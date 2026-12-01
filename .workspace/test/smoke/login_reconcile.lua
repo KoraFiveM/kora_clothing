@@ -18,7 +18,7 @@ _G.RegisterNUICallback = function() end
 -- callback-trigger thread, and the shop-ped spawn loop at chunk load -- see
 -- Config.shops override below) never calls Wait, so they run to completion
 -- synchronously. A thread still runs in a coroutine, so one that calls Wait
--- simply parks there.
+-- parks there.
 _G.CreateThread = function(fn)
     local ok, err = coroutine.resume(coroutine.create(fn))
     if not ok then error(err, 0) end
