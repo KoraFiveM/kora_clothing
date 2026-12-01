@@ -5,13 +5,13 @@
     "client": [
       "client/camera.lua",
       "client/client.lua",
+      "client/fft_hooks.lua",
       "client/quicktoggle.lua",
-      "client/rotate.lua",
-      "fft_hooks.lua"
+      "client/rotate.lua"
     ],
     "server": [
-      "fft_hooks_server.lua",
-      "kora_versioncheck.lua",
+      "server/fft_hooks_server.lua",
+      "server/kora_versioncheck.lua",
       "server/persistence.lua",
       "server/schema.lua",
       "server/server.lua"

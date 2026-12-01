@@ -19,8 +19,8 @@ Run from this repository root:
 python3 .workspace/tools/lua_quality.py list
 python3 .workspace/tools/lua_quality.py check
 python3 .workspace/tools/lua_quality.py lint
-python3 .workspace/tools/lua_quality.py check fft_hooks_server.lua
-python3 .workspace/tools/lua_quality.py format fft_hooks_server.lua
+python3 .workspace/tools/lua_quality.py check server/fft_hooks_server.lua
+python3 .workspace/tools/lua_quality.py format server/fft_hooks_server.lua
 ```
 
 Formatting requires explicit targets. Check/lint never rewrite source; full-resource
