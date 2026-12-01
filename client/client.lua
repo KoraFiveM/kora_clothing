@@ -1264,7 +1264,7 @@ end
 -- character creation) -- without this, a purchased/saved outfit would only
 -- ever be visible for the remainder of the session it was bought in. Fires
 -- for a brand-new character too (QBCore:Client:OnPlayerLoaded is the same
--- adopt() path createCharacter uses), where it's simply a no-op since
+-- adopt() path createCharacter uses), where it's a no-op since
 -- qb-clothing:server:getSkin has nothing saved yet.
 --
 -- Bumped once per call and captured as `generation`: the callback trigger

@@ -525,7 +525,7 @@ Config.shopZoneDefault = { size = vector3(2.0, 1.6, 2.2) }
 
 -- The catalogue is config-owned: server owners can remove entries or alter
 -- their individual price without changing code. Each overlay is native GTA
--- base-game content. Entries missing one model's overlay simply do not appear
+-- base-game content. Entries missing one model's overlay do not appear
 -- for that model. The shape intentionally scales to the full base-game list.
 Config.tattoos = {
     { id = 'airraces_turbulence', label = 'Turbulence', group = 'Torso', collection = 'mpairraces_overlays', male = 'MP_Airraces_Tattoo_000_M', female = 'MP_Airraces_Tattoo_000_F', price = 125 },

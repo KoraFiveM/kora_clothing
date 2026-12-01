@@ -70,7 +70,7 @@ function Shared.tattooById(model, id)
 end
 
 -- Tattoo stacking (Config.tattoo.allowStacking/maxStack/stackPriceMultiplier).
--- A skin's `tattoos` is an ordered list of tattoo ids; stacking simply repeats
+-- A skin's `tattoos` is an ordered list of tattoo ids; stacking repeats
 -- an id, one entry per instance, and each entry is a separate
 -- AddPedDecorationFromHashes call so the overlay renders darker. Read at use
 -- time so a live config change applies to the next session.
