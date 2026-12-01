@@ -73,6 +73,6 @@ ensure kora_clothing
 
 ## Development notes
 
-- `.workspace/qa/*.feature` are Gherkin scenarios for kora_qa (`qa_feature` in the manifest). `.workspace/test/` holds standalone Lua smoke tests (`.workspace/test/run.sh`), and `web/src/lib/*.test.ts` are the UI unit tests.
+- `.workspace/test/` holds standalone Lua smoke tests (`.workspace/test/run.sh`), and `web/src/lib/*.test.ts` are the UI unit tests.
 - `client/fft_hooks.lua` and `server/fft_hooks_server.lua` are optional development hooks. They do nothing unless `setr fft_kora_hooks true` is set, and only the `fft` resource may call them.
 - The NUI source is in `web/` and the built bundle in `web/build/` is what the manifest loads.
