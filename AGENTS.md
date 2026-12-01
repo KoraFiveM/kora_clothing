@@ -1,6 +1,6 @@
 # kora_clothing agent guide
 
-kora_clothing is the Kora FiveM clothing, appearance, barber, tattoo and outfit wardrobe resource, using a private fitting-room routing bucket and a React NUI. It provides `qb-clothing` for compatibility. Layout: `config.lua` (shared config), `shared/components.lua` (component and prop catalogue, skin sanitising helpers), `server/` (schema, persistence bootstrap, sessions, pricing, compatibility callbacks), `client/` (session and NUI owner, camera, rotation, quick toggles), `web/` (NUI source, built into `web/build/`), `locales/`, `.workspace/test/` (Lua smoke tests) and `.workspace/qa/` (kora_qa features).
+kora_clothing is the Kora FiveM clothing, appearance, barber, tattoo and outfit wardrobe resource, using a private fitting-room routing bucket and a React NUI. It provides `qb-clothing` for compatibility. Layout: `config.lua` (shared config), `shared/components.lua` (component and prop catalogue, skin sanitising helpers), `server/` (schema, persistence bootstrap, sessions, pricing, compatibility callbacks), `client/` (session and NUI owner, camera, rotation, quick toggles), `web/` (NUI source, built into `web/build/`), `locales/`, `.workspace/test/` (Lua smoke tests).
 
 ## Documentation
 
@@ -12,7 +12,7 @@ When you add, change, or remove a feature, config option, command, export, event
 
 Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `.workspace/docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
 
-Docs live in `.workspace/docs/`, kora_qa scenarios in `.workspace/qa/` (`qa_feature '.workspace/qa/*.feature'`), internal notes in `.workspace/notes/`. Release notes live in `.workspace/patchnotes.md` and `.workspace/CHANGELOG.md`; the server version check is `server/kora_versioncheck.lua`, and the optional FFT hooks are `client/fft_hooks.lua` and `server/fft_hooks_server.lua` where present.
+Docs live in `.workspace/docs/`, internal notes in `.workspace/notes/`. Release notes live in `.workspace/patchnotes.md` and `.workspace/CHANGELOG.md`; the server version check is `server/kora_versioncheck.lua`, and the optional FFT hooks are `client/fft_hooks.lua` and `server/fft_hooks_server.lua` where present.
 
 ## Shared contribution standards
 

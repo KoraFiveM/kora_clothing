@@ -45,8 +45,7 @@
       ".workspace/test/smoke/stock_compat.lua",
       ".workspace/test/smoke/tattoo_peds.lua",
       ".workspace/test/smoke/tattoo_stacking.lua",
-      ".workspace/test/smoke/tattoo_undress.lua",
-      ".workspace/qa/qa.lua"
+      ".workspace/test/smoke/tattoo_undress.lua"
     ]
   },
   "exclude": [
