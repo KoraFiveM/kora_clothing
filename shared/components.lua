@@ -8,27 +8,27 @@ Shared = Shared or {}
 
 -- id -> { label, category } -- category groups the NUI's left-rail tabs.
 Shared.components = {
-    [0]  = { label = 'Face',       category = 'body' },
-    [1]  = { label = 'Mask',       category = 'body' },
-    [2]  = { label = 'Hair',       category = 'body' },
-    [3]  = { label = 'Arms',       category = 'tops' },
-    [4]  = { label = 'Legs',       category = 'legs' },
-    [5]  = { label = 'Bag',        category = 'accessories' },
-    [6]  = { label = 'Shoes',      category = 'shoes' },
-    [7]  = { label = 'Accessory',  category = 'accessories' },
-    [8]  = { label = 'Undershirt', category = 'tops' },
-    [9]  = { label = 'Kevlar',     category = 'tops' },
-    [10] = { label = 'Badge',      category = 'accessories' },
-    [11] = { label = 'Jackets',    category = 'tops' },
+    [0] = { label = 'Face', category = 'body' },
+    [1] = { label = 'Mask', category = 'body' },
+    [2] = { label = 'Hair', category = 'body' },
+    [3] = { label = 'Arms', category = 'tops' },
+    [4] = { label = 'Legs', category = 'legs' },
+    [5] = { label = 'Bag', category = 'accessories' },
+    [6] = { label = 'Shoes', category = 'shoes' },
+    [7] = { label = 'Accessory', category = 'accessories' },
+    [8] = { label = 'Undershirt', category = 'tops' },
+    [9] = { label = 'Kevlar', category = 'tops' },
+    [10] = { label = 'Badge', category = 'accessories' },
+    [11] = { label = 'Jackets', category = 'tops' },
 }
 
 -- id -> { label, category, clearable } -- props support "none" (drawable -1),
 -- components never do (drawable 0 is always a valid "bare" variation).
 Shared.props = {
-    [0] = { label = 'Hat',      category = 'accessories', clearable = true },
-    [1] = { label = 'Glasses',  category = 'accessories', clearable = true },
-    [2] = { label = 'Ears',     category = 'accessories', clearable = true },
-    [6] = { label = 'Watch',    category = 'accessories', clearable = true },
+    [0] = { label = 'Hat', category = 'accessories', clearable = true },
+    [1] = { label = 'Glasses', category = 'accessories', clearable = true },
+    [2] = { label = 'Ears', category = 'accessories', clearable = true },
+    [6] = { label = 'Watch', category = 'accessories', clearable = true },
     [7] = { label = 'Bracelet', category = 'accessories', clearable = true },
 }
 
@@ -44,27 +44,49 @@ function Shared.isFreemodeModel(model)
 end
 
 function Shared.modelGender(model)
-    if model == Shared.models.male then return 'male' end
-    if model == Shared.models.female then return 'female' end
+    if model == Shared.models.male then
+        return 'male'
+    end
+    if model == Shared.models.female then
+        return 'female'
+    end
     return nil
 end
 
 function Shared.tattoosFor(model)
     local gender, out = Shared.modelGender(model), {}
-    if not gender then return out end
+    if not gender then
+        return out
+    end
     for _, tattoo in ipairs(Config.tattoos or {}) do
         local overlay = tattoo[gender]
-        if type(tattoo.id) == 'string' and type(tattoo.collection) == 'string' and type(overlay) == 'string' and overlay ~= '' then
-            out[#out + 1] = { id = tattoo.id, label = tattoo.label or tattoo.id, group = tattoo.group or 'Other', collection = tattoo.collection, overlay = overlay, price = math.max(0, math.floor(tonumber(tattoo.price) or 0)) }
+        if
+            type(tattoo.id) == 'string'
+            and type(tattoo.collection) == 'string'
+            and type(overlay) == 'string'
+            and overlay ~= ''
+        then
+            out[#out + 1] = {
+                id = tattoo.id,
+                label = tattoo.label or tattoo.id,
+                group = tattoo.group or 'Other',
+                collection = tattoo.collection,
+                overlay = overlay,
+                price = math.max(0, math.floor(tonumber(tattoo.price) or 0)),
+            }
         end
     end
     return out
 end
 
 function Shared.tattooById(model, id)
-    if type(id) ~= 'string' then return nil end
+    if type(id) ~= 'string' then
+        return nil
+    end
     for _, tattoo in ipairs(Shared.tattoosFor(model)) do
-        if tattoo.id == id then return tattoo end
+        if tattoo.id == id then
+            return tattoo
+        end
     end
     return nil
 end
@@ -98,7 +120,9 @@ end
 
 function Shared.tattooCounts(tattoos)
     local counts = {}
-    for _, id in ipairs(tattoos or {}) do counts[id] = (counts[id] or 0) + 1 end
+    for _, id in ipairs(tattoos or {}) do
+        counts[id] = (counts[id] or 0) + 1
+    end
     return counts
 end
 
@@ -112,7 +136,9 @@ function Shared.tattooPriceDiff(model, previous, new)
         local tattoo = Shared.tattooById(model, id)
         for instance = (before[id] or 0) + 1, count do
             local price = tattoo and tattoo.price or 0
-            if instance > 1 then price = math.floor(price * multiplier + 0.5) end
+            if instance > 1 then
+                price = math.floor(price * multiplier + 0.5)
+            end
             total = total + price
         end
     end
@@ -135,10 +161,16 @@ function Shared.clampHairColor(value)
     value = tonumber(value)
     -- `value ~= value` is the NaN test: math.floor(NaN) stays NaN and would
     -- reach SetPedHairColor as a non-index.
-    if not value or value ~= value then return 0 end
+    if not value or value ~= value then
+        return 0
+    end
     value = math.floor(value)
-    if value < 0 then return 0 end
-    if value > Shared.maxHairColorIndex then return Shared.maxHairColorIndex end
+    if value < 0 then
+        return 0
+    end
+    if value > Shared.maxHairColorIndex then
+        return Shared.maxHairColorIndex
+    end
     return value
 end
 
@@ -147,14 +179,55 @@ end
 -- head overlay index passed to SetPedHeadOverlay. List order is UI order.
 Shared.headOverlays = {
     { key = 'facialHair', overlay = 1, style = 'beard', opacity = 'beardOpacity', color = 'beardColor', maxStyle = 28 },
-    { key = 'eyebrows', overlay = 2, style = 'eyebrows', opacity = 'eyebrowsOpacity', color = 'eyebrowsColor', maxStyle = 33 },
-    { key = 'chestHair', overlay = 10, style = 'chestHair', opacity = 'chestHairOpacity', color = 'chestHairColor', maxStyle = 15 },
+    {
+        key = 'eyebrows',
+        overlay = 2,
+        style = 'eyebrows',
+        opacity = 'eyebrowsOpacity',
+        color = 'eyebrowsColor',
+        maxStyle = 33,
+    },
+    {
+        key = 'chestHair',
+        overlay = 10,
+        style = 'chestHair',
+        opacity = 'chestHairOpacity',
+        color = 'chestHairColor',
+        maxStyle = 15,
+    },
     -- Make-up overlays. SetPedHeadOverlayColor takes colorType 2 and an index into the
     -- make-up palette (GetNumMakeupColors), not the hair palette; an unset colour (-1)
     -- is the first palette entry, since make-up never follows the hair colour.
-    { key = 'makeup', overlay = 4, style = 'makeup', opacity = 'makeupOpacity', color = 'makeupColor', maxStyle = 74, colorType = 2, palette = 'makeup' },
-    { key = 'blush', overlay = 5, style = 'blush', opacity = 'blushOpacity', color = 'blushColor', maxStyle = 6, colorType = 2, palette = 'makeup' },
-    { key = 'lipstick', overlay = 8, style = 'lipstick', opacity = 'lipstickOpacity', color = 'lipstickColor', maxStyle = 9, colorType = 2, palette = 'makeup' },
+    {
+        key = 'makeup',
+        overlay = 4,
+        style = 'makeup',
+        opacity = 'makeupOpacity',
+        color = 'makeupColor',
+        maxStyle = 74,
+        colorType = 2,
+        palette = 'makeup',
+    },
+    {
+        key = 'blush',
+        overlay = 5,
+        style = 'blush',
+        opacity = 'blushOpacity',
+        color = 'blushColor',
+        maxStyle = 6,
+        colorType = 2,
+        palette = 'makeup',
+    },
+    {
+        key = 'lipstick',
+        overlay = 8,
+        style = 'lipstick',
+        opacity = 'lipstickOpacity',
+        color = 'lipstickColor',
+        maxStyle = 9,
+        colorType = 2,
+        palette = 'makeup',
+    },
 }
 
 -- Heritage: the two head-blend parents (shape and skin) and how far each mix leans
@@ -164,13 +237,16 @@ Shared.headOverlays = {
 -- father and second the mother in the menu; a mix of 0 is all first, 1 all second.
 -- GTA's parent ids run 0..45 (male, female, then the DLC faces).
 Shared.maxHeritageParent = 45
-Shared.heritageDefaults = { shapeFirst = -1, shapeSecond = -1, skinFirst = -1, skinSecond = -1, shapeMix = 0.5, skinMix = 0.5 }
+Shared.heritageDefaults =
+    { shapeFirst = -1, shapeSecond = -1, skinFirst = -1, skinSecond = -1, shapeMix = 0.5, skinMix = 0.5 }
 Shared.heritageKeys = { 'shapeFirst', 'shapeSecond', 'skinFirst', 'skinSecond', 'shapeMix', 'skinMix' }
 
 local function clampNumber(value, minimum, maximum, default)
     value = tonumber(value)
     -- `value ~= value` is the NaN test.
-    if not value or value ~= value then return default end
+    if not value or value ~= value then
+        return default
+    end
     return math.min(maximum, math.max(minimum, value))
 end
 
@@ -214,10 +290,16 @@ end
 ---@param id integer
 ---@return boolean
 function Shared.componentAllowed(policy, id)
-    if policy.all then return true end
-    if id == 1 and policy.masks == false then return false end
+    if policy.all then
+        return true
+    end
+    if id == 1 and policy.masks == false then
+        return false
+    end
     for _, candidate in ipairs(policy.components or {}) do
-        if candidate == id then return true end
+        if candidate == id then
+            return true
+        end
     end
     return false
 end
@@ -231,10 +313,16 @@ end
 ---@return boolean
 function Shared.headOverlayEnabled(policy, key)
     local entry = (Config.headOverlays or {})[key]
-    if entry == nil then return policy.all == true and key == 'facialHair' end
-    if policy.all then return entry.creator == true end
+    if entry == nil then
+        return policy.all == true and key == 'facialHair'
+    end
+    if policy.all then
+        return entry.creator == true
+    end
     for _, id in ipairs(policy.components or {}) do
-        if id == 2 then return entry.barber == true end
+        if id == 2 then
+            return entry.barber == true
+        end
     end
     return false
 end
@@ -251,9 +339,13 @@ end
 
 ---Whether the service may see any head control at all.
 function Shared.headEditable(policy)
-    if policy.all then return true end
+    if policy.all then
+        return true
+    end
     for _, overlay in ipairs(Shared.headOverlays) do
-        if Shared.headOverlayEnabled(policy, overlay.key) then return true end
+        if Shared.headOverlayEnabled(policy, overlay.key) then
+            return true
+        end
     end
     return false
 end
@@ -265,13 +357,18 @@ function Shared.mergeHead(policy, current, requested)
     current, requested = Shared.sanitiseHead(current), Shared.sanitiseHead(requested)
     local merged = { skinTone = policy.all and requested.skinTone or current.skinTone }
     local heritage = Shared.heritageEnabled(policy) and requested or current
-    for _, key in ipairs(Shared.heritageKeys) do merged[key] = heritage[key] end
+    for _, key in ipairs(Shared.heritageKeys) do
+        merged[key] = heritage[key]
+    end
     for _, overlay in ipairs(Shared.headOverlays) do
         local source = Shared.headOverlayEnabled(policy, overlay.key) and requested or current
-        merged[overlay.style], merged[overlay.opacity], merged[overlay.color] = source[overlay.style], source[overlay.opacity], source[overlay.color]
+        merged[overlay.style], merged[overlay.opacity], merged[overlay.color] =
+            source[overlay.style], source[overlay.opacity], source[overlay.color]
         -- A hair-locked overlay stores no colour of its own, so toggling the
         -- option later never resurrects a stale independent colour.
-        if Shared.overlayFollowsHair(overlay.key) then merged[overlay.color] = -1 end
+        if Shared.overlayFollowsHair(overlay.key) then
+            merged[overlay.color] = -1
+        end
     end
     return merged
 end

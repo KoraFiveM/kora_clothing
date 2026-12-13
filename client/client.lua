@@ -25,34 +25,56 @@ local MAX_FACE_SHAPE = 45 -- freemode head blend shape ids are 0..45
 -- Remember whether this session actually hid a visible kora_hud instance so its
 -- close path never reveals a HUD another resource (or the player) had hidden.
 local function hideHudForSession()
-    if type(GetResourceState) ~= 'function' or GetResourceState('kora_hud') ~= 'started' then return false end
+    if type(GetResourceState) ~= 'function' or GetResourceState('kora_hud') ~= 'started' then
+        return false
+    end
 
-    local ok, visible = pcall(function() return exports['kora_hud']:isVisible() end)
-    if not ok or visible ~= true then return false end
+    local ok, visible = pcall(function()
+        return exports['kora_hud']:isVisible()
+    end)
+    if not ok or visible ~= true then
+        return false
+    end
 
-    return pcall(function() exports['kora_hud']:hide() end)
+    return pcall(function()
+        exports['kora_hud']:hide()
+    end)
 end
 
 local function restoreHudForSession(session)
-    if not session or session.hudHidden ~= true then return end
-    if type(GetResourceState) ~= 'function' or GetResourceState('kora_hud') ~= 'started' then return end
-    pcall(function() exports['kora_hud']:show() end)
+    if not session or session.hudHidden ~= true then
+        return
+    end
+    if type(GetResourceState) ~= 'function' or GetResourceState('kora_hud') ~= 'started' then
+        return
+    end
+    pcall(function()
+        exports['kora_hud']:show()
+    end)
 end
 
 -- Fallback for servers without kora_hud, which hides the radar with the rest of
 -- the HUD. Only a radar this session hid is brought back, so a radar the player
 -- or another resource had already hidden stays hidden.
 local function hideRadarForSession()
-    if not Config.hideRadarInMenu then return false end
-    if type(GetResourceState) == 'function' and GetResourceState('kora_hud') == 'started' then return false end
-    if type(IsRadarHidden) == 'function' and IsRadarHidden() then return false end
+    if not Config.hideRadarInMenu then
+        return false
+    end
+    if type(GetResourceState) == 'function' and GetResourceState('kora_hud') == 'started' then
+        return false
+    end
+    if type(IsRadarHidden) == 'function' and IsRadarHidden() then
+        return false
+    end
 
     DisplayRadar(false)
     return true
 end
 
 local function restoreRadarForSession(session)
-    if session and session.radarHidden == true then DisplayRadar(true) end
+    if session and session.radarHidden == true then
+        DisplayRadar(true)
+    end
 end
 
 -- Session-local mirror of the two hair-palette indices currently on the ped.
@@ -90,14 +112,18 @@ end
 -- ped, clamped to the valid head-blend shape range.
 local function faceShapeFromDrawable(ped)
     local drawable = GetPedDrawableVariation(ped, HEAD_COMPONENT)
-    if type(drawable) ~= 'number' or drawable < 0 then return 0 end
+    if type(drawable) ~= 'number' or drawable < 0 then
+        return 0
+    end
     return math.min(drawable, MAX_FACE_SHAPE)
 end
 
 local function applyHead(ped, head)
     -- Test harnesses and old FiveM artifacts may not expose the head natives;
     -- the rest of an appearance must still be applicable in that environment.
-    if type(SetPedHeadBlendData) ~= 'function' or type(SetPedHeadOverlay) ~= 'function' then return end
+    if type(SetPedHeadBlendData) ~= 'function' or type(SetPedHeadOverlay) ~= 'function' then
+        return
+    end
     previewHead = Shared.sanitiseHead(head)
     local shape = faceShapeFromDrawable(ped)
     -- A parent left on auto (-1) is the selected face (shape) or the selected
@@ -105,10 +131,19 @@ local function applyHead(ped, head)
     -- same and each control gives a predictable, full-strength result. Picked parents
     -- (Config.heritage) are blended by the saved mixes.
     local h = previewHead
-    SetPedHeadBlendData(ped,
-        h.shapeFirst >= 0 and h.shapeFirst or shape, h.shapeSecond >= 0 and h.shapeSecond or shape, 0,
-        h.skinFirst >= 0 and h.skinFirst or h.skinTone, h.skinSecond >= 0 and h.skinSecond or h.skinTone, 0,
-        h.shapeMix, h.skinMix, 0.0, false)
+    SetPedHeadBlendData(
+        ped,
+        h.shapeFirst >= 0 and h.shapeFirst or shape,
+        h.shapeSecond >= 0 and h.shapeSecond or shape,
+        0,
+        h.skinFirst >= 0 and h.skinFirst or h.skinTone,
+        h.skinSecond >= 0 and h.skinSecond or h.skinTone,
+        0,
+        h.shapeMix,
+        h.skinMix,
+        0.0,
+        false
+    )
     applyHeadOverlays(ped)
 end
 
@@ -131,7 +166,9 @@ local function applyTattoos(ped, model, tattoos)
     ClearPedDecorations(ped)
     for _, id in ipairs(previewTattoos) do
         local tattoo = Shared.tattooById(model, id)
-        if tattoo then AddPedDecorationFromHashes(ped, joaat(tattoo.collection), joaat(tattoo.overlay)) end
+        if tattoo then
+            AddPedDecorationFromHashes(ped, joaat(tattoo.collection), joaat(tattoo.overlay))
+        end
     end
 end
 
@@ -140,15 +177,21 @@ end
 -- which case this degrades to the coarse shared bound the server already
 -- clamps to rather than dropping the clamp altogether.
 local function hairColorCount()
-    if type(GetNumHairColors) ~= 'function' then return Shared.maxHairColorIndex + 1 end
+    if type(GetNumHairColors) ~= 'function' then
+        return Shared.maxHairColorIndex + 1
+    end
     local count = GetNumHairColors()
-    if type(count) ~= 'number' or count <= 0 then return Shared.maxHairColorIndex + 1 end
+    if type(count) ~= 'number' or count <= 0 then
+        return Shared.maxHairColorIndex + 1
+    end
     return count
 end
 
 local function clampHairColor(value)
     local index = Shared.clampHairColor(value)
-    if index >= hairColorCount() then return 0 end
+    if index >= hairColorCount() then
+        return 0
+    end
     return index
 end
 
@@ -167,11 +210,15 @@ end
 local function refreshHairVariation(ped)
     local drawable = GetPedDrawableVariation(ped, 2)
     local drawableCount = GetNumberOfPedDrawableVariations(ped, 2)
-    if type(drawable) ~= 'number' or drawable < 0 or drawable >= drawableCount then return end
+    if type(drawable) ~= 'number' or drawable < 0 or drawable >= drawableCount then
+        return
+    end
 
     local texture = GetPedTextureVariation(ped, 2)
     local textureCount = GetNumberOfPedTextureVariations(ped, 2, drawable)
-    if type(texture) ~= 'number' or texture < 0 or texture >= textureCount then texture = 0 end
+    if type(texture) ~= 'number' or texture < 0 or texture >= textureCount then
+        texture = 0
+    end
 
     SetPedComponentVariation(ped, 2, drawable, texture, 0)
 end
@@ -218,7 +265,9 @@ local function applySkin(ped, skin, model)
             local drawableCount = GetNumberOfPedDrawableVariations(ped, id)
             if drawableCount > 0 then
                 local drawable = entry.d or 0
-                if type(drawable) ~= 'number' or drawable < 0 or drawable >= drawableCount then drawable = 0 end
+                if type(drawable) ~= 'number' or drawable < 0 or drawable >= drawableCount then
+                    drawable = 0
+                end
                 local textureCount = GetNumberOfPedTextureVariations(ped, id, drawable)
                 local texture = entry.t or 0
                 if textureCount <= 0 or type(texture) ~= 'number' or texture < 0 or texture >= textureCount then
@@ -233,8 +282,12 @@ local function applySkin(ped, skin, model)
     for id in pairs(Shared.props) do
         local entry = props[tostring(id)]
         local drawable = entry and entry.d
-        if entry and type(drawable) == 'number' and drawable >= 0
-            and drawable < GetNumberOfPedPropDrawableVariations(ped, id) then
+        if
+            entry
+            and type(drawable) == 'number'
+            and drawable >= 0
+            and drawable < GetNumberOfPedPropDrawableVariations(ped, id)
+        then
             local textureCount = GetNumberOfPedPropTextureVariations(ped, id, drawable)
             local texture = entry.t or 0
             if textureCount <= 0 or type(texture) ~= 'number' or texture < 0 or texture >= textureCount then
@@ -253,7 +306,9 @@ local function applySkin(ped, skin, model)
     -- recoloured. The menu path gets this order for free: its colour is set on
     -- an already-blended ped.
     applyHairColor(ped, skin.hairColor, skin.hairHighlight)
-    if type(SetPedHeadOverlay) == 'function' then applyHeadOverlays(ped) end
+    if type(SetPedHeadOverlay) == 'function' then
+        applyHeadOverlays(ped)
+    end
     applyTattoos(ped, model, skin.tattoos)
 end
 
@@ -263,13 +318,18 @@ end
 local function reapplyColours(ped, skin)
     refreshHairVariation(ped)
     applyHairColor(ped, skin.hairColor, skin.hairHighlight)
-    if type(SetPedHeadOverlay) == 'function' then applyHeadOverlays(ped) end
+    if type(SetPedHeadOverlay) == 'function' then
+        applyHeadOverlays(ped)
+    end
 end
 
 local function currentSkinSnapshot(ped)
     local skin = {
-        components = {}, props = {}, tattoos = previewTattoos,
-        hairColor = previewHair.color, hairHighlight = previewHair.highlight,
+        components = {},
+        props = {},
+        tattoos = previewTattoos,
+        hairColor = previewHair.color,
+        hairHighlight = previewHair.highlight,
         head = previewHead,
     }
     for id in pairs(Shared.components) do
@@ -300,8 +360,14 @@ local function servicePolicy(service)
 end
 
 local function policyAllows(policy, ids, id)
-    if policy.all then return true end
-    for _, candidate in ipairs(ids or {}) do if candidate == id then return true end end
+    if policy.all then
+        return true
+    end
+    for _, candidate in ipairs(ids or {}) do
+        if candidate == id then
+            return true
+        end
+    end
     return false
 end
 
@@ -312,7 +378,9 @@ end
 -- keeps hair colour on the same whitelist as component 2).
 local function hairPayload(service)
     local policy = servicePolicy(service)
-    if not Shared.componentAllowed(policy, 2) then return nil end
+    if not Shared.componentAllowed(policy, 2) then
+        return nil
+    end
     return { palette = buildHairPalette(), color = previewHair.color, highlight = previewHair.highlight }
 end
 
@@ -324,14 +392,21 @@ local defaultStrings
 local function uiStrings()
     if not defaultStrings then
         defaultStrings = {}
-        local raw = type(LoadResourceFile) == 'function' and LoadResourceFile(GetCurrentResourceName(), 'locales/en.json')
-        local ok, decoded = pcall(function() return json.decode(raw) end)
-        if ok and type(decoded) == 'table' and type(decoded.ui) == 'table' then defaultStrings = decoded.ui end
+        local raw = type(LoadResourceFile) == 'function'
+            and LoadResourceFile(GetCurrentResourceName(), 'locales/en.json')
+        local ok, decoded = pcall(function()
+            return json.decode(raw)
+        end)
+        if ok and type(decoded) == 'table' and type(decoded.ui) == 'table' then
+            defaultStrings = decoded.ui
+        end
     end
     local strings = {}
     for key, fallback in pairs(defaultStrings) do
         local path = 'ui.' .. key
-        local ok, text = pcall(function() return Kora.lang(path) end)
+        local ok, text = pcall(function()
+            return Kora.lang(path)
+        end)
         strings[key] = (ok and type(text) == 'string' and text ~= path) and text or fallback
     end
     return strings
@@ -343,7 +418,9 @@ end
 -- asked for when a menu opens or an outfit loads.
 local function buildMakeupPalette()
     local palette = {}
-    if type(GetNumMakeupColors) ~= 'function' or type(GetPedMakeupRgbColor) ~= 'function' then return palette end
+    if type(GetNumMakeupColors) ~= 'function' or type(GetPedMakeupRgbColor) ~= 'function' then
+        return palette
+    end
     local count = tonumber(GetNumMakeupColors()) or 0
     count = math.min(count, Shared.maxHairColorIndex + 1)
     for index = 0, count - 1 do
@@ -362,7 +439,9 @@ end
 -- those controls. Nil when the service can edit nothing about the head.
 local function headPayload(service)
     local policy = servicePolicy(service)
-    if not Shared.headEditable(policy) then return nil end
+    if not Shared.headEditable(policy) then
+        return nil
+    end
     local payload = Shared.sanitiseHead(previewHead)
     payload.skinToneEditable = policy.all == true
     payload.heritageEditable = Shared.heritageEnabled(policy)
@@ -372,9 +451,13 @@ local function headPayload(service)
     for _, overlay in ipairs(Shared.headOverlays) do
         payload.overlays[overlay.key] = Shared.headOverlayEnabled(policy, overlay.key)
         payload.overlayColors[overlay.key] = not Shared.overlayFollowsHair(overlay.key)
-        if payload.overlays[overlay.key] and overlay.palette == 'makeup' then needsMakeupPalette = true end
+        if payload.overlays[overlay.key] and overlay.palette == 'makeup' then
+            needsMakeupPalette = true
+        end
     end
-    if needsMakeupPalette then payload.makeupPalette = buildMakeupPalette() end
+    if needsMakeupPalette then
+        payload.makeupPalette = buildMakeupPalette()
+    end
     return payload
 end
 
@@ -424,7 +507,9 @@ local function switchModel(model)
     local hash = joaat(model)
     if GetEntityModel(ped) ~= hash then
         local loaded = Kora.stream.loadModel(hash, nil, { timeout = 5000 })
-        if not loaded then return nil end
+        if not loaded then
+            return nil
+        end
         SetPlayerModel(PlayerId(), hash)
         SetModelAsNoLongerNeeded(hash)
         ped = PlayerPedId()
@@ -435,7 +520,9 @@ end
 
 local function applyModel(model, skin)
     local ped = switchModel(model)
-    if not ped then return false end
+    if not ped then
+        return false
+    end
     applySkin(ped, skin, model)
     return true
 end
@@ -450,22 +537,32 @@ local undressActive = {} -- part id -> true while that part is bared
 
 local function undressConfig()
     local cfg = Config.tattoo and Config.tattoo.undress
-    if type(cfg) ~= 'table' or cfg.enabled ~= true then return nil end
+    if type(cfg) ~= 'table' or cfg.enabled ~= true then
+        return nil
+    end
     return cfg
 end
 
 local function undressPartById(cfg, id)
     for _, part in ipairs(cfg.parts or {}) do
-        if part.id == id then return part end
+        if part.id == id then
+            return part
+        end
     end
 end
 
 -- Bounds-checked like applySkin: an out-of-range drawable faults the game.
 local function setBareComponent(ped, entry, override)
     local id, drawable, texture = tonumber(entry.id), tonumber(entry.d), tonumber(entry.t) or 0
-    if not id or not drawable or drawable < 0 then return end
-    if drawable >= GetNumberOfPedDrawableVariations(ped, id) then return end
-    if texture < 0 or texture >= GetNumberOfPedTextureVariations(ped, id, drawable) then texture = 0 end
+    if not id or not drawable or drawable < 0 then
+        return
+    end
+    if drawable >= GetNumberOfPedDrawableVariations(ped, id) then
+        return
+    end
+    if texture < 0 or texture >= GetNumberOfPedTextureVariations(ped, id, drawable) then
+        texture = 0
+    end
     if not override.components[id] then
         override.components[id] = { d = GetPedDrawableVariation(ped, id), t = GetPedTextureVariation(ped, id) }
     end
@@ -498,7 +595,11 @@ local function setPartUndressed(ped, model, part, undressed)
         else
             local saved = override.props[id]
             if saved ~= nil then
-                if saved then SetPedPropIndex(ped, id, saved.d, saved.t, true) else ClearPedProp(ped, id) end
+                if saved then
+                    SetPedPropIndex(ped, id, saved.d, saved.t, true)
+                else
+                    ClearPedProp(ped, id)
+                end
                 override.props[id] = nil
             end
         end
@@ -510,7 +611,9 @@ end
 local function activeUndressParts(cfg)
     local active = {}
     for _, part in ipairs(cfg.parts or {}) do
-        if undressActive[part.id] then active[#active + 1] = part.id end
+        if undressActive[part.id] then
+            active[#active + 1] = part.id
+        end
     end
     return active
 end
@@ -518,7 +621,9 @@ end
 ---What the NUI needs to draw the buttons; nil when this session has none.
 local function undressPayload(service)
     local cfg = undressConfig()
-    if not cfg or service ~= 'tattoo' then return nil end
+    if not cfg or service ~= 'tattoo' then
+        return nil
+    end
     local parts = {}
     for _, part in ipairs(cfg.parts or {}) do
         parts[#parts + 1] = { id = part.id, label = part.label or part.id }
@@ -528,10 +633,14 @@ end
 
 local function applyAutoUndress(ped, model)
     local cfg = undressConfig()
-    if not cfg then return false end
+    if not cfg then
+        return false
+    end
     for _, id in ipairs(cfg.autoUndressOnOpen or {}) do
         local part = undressPartById(cfg, id)
-        if part then setPartUndressed(ped, model, part, true) end
+        if part then
+            setPartUndressed(ped, model, part, true)
+        end
     end
     return true
 end
@@ -541,10 +650,14 @@ end
 local function reapplyUndress(ped, model, active)
     local cfg = undressConfig()
     temporaryOverride, undressActive = nil, {}
-    if not cfg then return end
+    if not cfg then
+        return
+    end
     for _, id in ipairs(active) do
         local part = undressPartById(cfg, id)
-        if part then setPartUndressed(ped, model, part, true) end
+        if part then
+            setPartUndressed(ped, model, part, true)
+        end
     end
 end
 
@@ -572,10 +685,14 @@ local TOGGLE_PARTS = {
 
 local function togglePart(item)
     local fallback = TOGGLE_PARTS[item]
-    if not fallback or item == 'hat' then return fallback end
+    if not fallback or item == 'hat' then
+        return fallback
+    end
     local cfg = Config.tattoo and Config.tattoo.undress
     for _, part in ipairs(type(cfg) == 'table' and cfg.parts or {}) do
-        if part.id == fallback.id then return part end
+        if part.id == fallback.id then
+            return part
+        end
     end
     return fallback
 end
@@ -583,25 +700,36 @@ end
 ---The switches this service offers, in display order (empty when none).
 local function availableToggles(service)
     local cfg = (Config.ui or {}).clothingToggles
-    if type(cfg) ~= 'table' or cfg.enabled == false then return {} end
+    if type(cfg) ~= 'table' or cfg.enabled == false then
+        return {}
+    end
     local offered = false
     for _, name in ipairs(cfg.services or {}) do
-        if name == service then offered = true; break end
+        if name == service then
+            offered = true
+            break
+        end
     end
-    if not offered then return {} end
+    if not offered then
+        return {}
+    end
     local items = type(cfg.items) == 'table' and cfg.items or {}
     local list = {}
     for _, item in ipairs(TOGGLE_ORDER) do
         -- The older shirt-only option, Config.ui.barberTopToggle = false, still hides the shirt.
         local legacyOff = item == 'shirt' and (Config.ui or {}).barberTopToggle == false
-        if items[item] ~= false and not legacyOff then list[#list + 1] = item end
+        if items[item] ~= false and not legacyOff then
+            list[#list + 1] = item
+        end
     end
     return list
 end
 
 local function toggleOffered(service, item)
     for _, offered in ipairs(availableToggles(service)) do
-        if offered == item then return true end
+        if offered == item then
+            return true
+        end
     end
     return false
 end
@@ -609,7 +737,9 @@ end
 ---What the NUI needs to draw the switches; nil when this session has none.
 local function togglesPayload(service)
     local items = availableToggles(service)
-    if #items == 0 then return nil end
+    if #items == 0 then
+        return nil
+    end
     local list = {}
     for _, item in ipairs(items) do
         list[#list + 1] = { id = item, removed = undressActive[TOGGLE_PARTS[item].id] == true }
@@ -643,10 +773,14 @@ local function applyTemporaryStrip(ped, service, model)
     if service == 'tattoo' then
         -- The undress buttons replace the fixed strip below: they bare the
         -- Config.tattoo.undress.autoUndressOnOpen parts instead.
-        if applyAutoUndress(ped, model) then return end
+        if applyAutoUndress(ped, model) then
+            return
+        end
 
         local strip = Config.tattooStrip[Shared.modelGender(model)]
-        if not strip then return end
+        if not strip then
+            return
+        end
 
         local override = { components = {}, props = { [0] = stripHat(ped) } }
         for id, variation in pairs(strip) do
@@ -664,7 +798,9 @@ local function applyTemporaryStrip(ped, service, model)
 end
 
 local function restoreTemporaryOverride(ped)
-    if not temporaryOverride then return end
+    if not temporaryOverride then
+        return
+    end
     local override = temporaryOverride
     temporaryOverride = nil
 
@@ -687,8 +823,8 @@ local function startControlLock()
     CreateThread(function()
         while disableControlsThread do
             DisableAllControlActions(0)
-            EnableControlAction(0, 1, true)  -- LookLeftRight (camera drag still usable by our own zone buttons, not free mouse-look)
-            EnableControlAction(0, 2, true)  -- LookUpDown
+            EnableControlAction(0, 1, true) -- LookLeftRight (camera drag still usable by our own zone buttons, not free mouse-look)
+            EnableControlAction(0, 2, true) -- LookUpDown
             EnableControlAction(0, 249, true) -- push-to-talk, harmless to leave enabled
             Wait(0)
         end
@@ -702,12 +838,16 @@ end
 -- Ends a controls-mode rotate drag (client/rotate.lua) so NUI focus is never left
 -- on the cursorless setting. 'close' leaves focus to the caller.
 local function stopRotate(reason)
-    if RotateControl then return RotateControl.stop(reason) end
+    if RotateControl then
+        return RotateControl.stop(reason)
+    end
     return false
 end
 
 RegisterNetEvent('kora_clothing:client:openSession', function(payload)
-    if type(payload) ~= 'table' then return end
+    if type(payload) ~= 'table' then
+        return
+    end
 
     -- The server granted this session a round trip ago; if the player went down
     -- meanwhile, hand it straight back instead of showing the menu.
@@ -722,7 +862,9 @@ RegisterNetEvent('kora_clothing:client:openSession', function(payload)
     applyModel(payload.model, payload.skin)
     local ped = PlayerPedId()
     FreezeEntityPosition(ped, true)
-    if payload.mode == 'firstCharacter' then suppressPopulation(true) end
+    if payload.mode == 'firstCharacter' then
+        suppressPopulation(true)
+    end
 
     activeSession = {
         mode = payload.mode,
@@ -737,12 +879,16 @@ RegisterNetEvent('kora_clothing:client:openSession', function(payload)
     }
     undressActive = {}
     -- The ped was just dressed from the saved skin, so any /c toggle memory is moot.
-    if QuickToggle then QuickToggle.forget() end
+    if QuickToggle then
+        QuickToggle.forget()
+    end
     activeSession.hudHidden = hideHudForSession()
     activeSession.radarHidden = hideRadarForSession()
     -- The [E] shop prompt goes away only once a session really opens, so a
     -- refused request (gender lock, downed, moved away) leaves it on screen.
-    if refreshShopPrompt then refreshShopPrompt() end
+    if refreshShopPrompt then
+        refreshShopPrompt()
+    end
 
     -- After the real skin is applied, not before -- this has to override
     -- what the player actually walked in wearing, not whatever the ped's
@@ -812,7 +958,9 @@ RegisterNetEvent('kora_clothing:client:openSession', function(payload)
 end)
 
 RegisterNetEvent('kora_clothing:client:outfitsUpdated', function(outfits)
-    if not activeSession then return end
+    if not activeSession then
+        return
+    end
     SendNUIMessage({ action = 'kora_clothing:nui:outfits', data = outfits or {} })
 end)
 
@@ -868,17 +1016,24 @@ local function closeSessionLocally(result)
     undressActive = {}
     restoreHudForSession(session)
     restoreRadarForSession(session)
-    if refreshShopPrompt then refreshShopPrompt() end
+    if refreshShopPrompt then
+        refreshShopPrompt()
+    end
     TriggerEvent('qb-clothing:client:onMenuClose')
 end
 
 RegisterNetEvent('kora_clothing:client:closeSession', function(result)
-    if not activeSession then return end
+    if not activeSession then
+        return
+    end
     closeSessionLocally(result)
 end)
 
 RegisterNUICallback('kora_clothing:nui:setVariation', function(data, cb)
-    if not activeSession or type(data) ~= 'table' then cb({ ok = false }); return end
+    if not activeSession or type(data) ~= 'table' then
+        cb({ ok = false })
+        return
+    end
     local ped = PlayerPedId()
     local id = tonumber(data.id)
 
@@ -888,10 +1043,14 @@ RegisterNUICallback('kora_clothing:nui:setVariation', function(data, cb)
         -- rebuild the head blend so the face actually changes on screen.
         local drawableCount = GetNumberOfPedDrawableVariations(ped, id)
         local drawable = math.max(0, tonumber(data.drawable) or 0)
-        if drawable >= drawableCount then drawable = 0 end
+        if drawable >= drawableCount then
+            drawable = 0
+        end
         local textureCount = GetNumberOfPedTextureVariations(ped, id, drawable)
         local texture = math.max(0, tonumber(data.texture) or 0)
-        if texture >= textureCount then texture = 0 end
+        if texture >= textureCount then
+            texture = 0
+        end
 
         SetPedComponentVariation(ped, id, drawable, texture, 0)
         applyHead(ped, previewHead)
@@ -908,7 +1067,8 @@ RegisterNUICallback('kora_clothing:nui:setVariation', function(data, cb)
         -- The player chose this slot while a tattoo preview had it bared: their
         -- choice is the outfit to keep, not the one remembered from before.
         if temporaryOverride and activeSession.service ~= 'tattoo' and temporaryOverride.components[id] then
-            temporaryOverride.components[id] = { d = GetPedDrawableVariation(ped, id), t = GetPedTextureVariation(ped, id) }
+            temporaryOverride.components[id] =
+                { d = GetPedDrawableVariation(ped, id), t = GetPedTextureVariation(ped, id) }
         end
         cb({
             ok = true,
@@ -926,7 +1086,8 @@ RegisterNUICallback('kora_clothing:nui:setVariation', function(data, cb)
         end
         if temporaryOverride and activeSession.service ~= 'tattoo' and temporaryOverride.props[id] ~= nil then
             temporaryOverride.props[id] = GetPedPropIndex(ped, id) >= 0
-                and { d = GetPedPropIndex(ped, id), t = GetPedPropTextureIndex(ped, id) } or false
+                    and { d = GetPedPropIndex(ped, id), t = GetPedPropTextureIndex(ped, id) }
+                or false
         end
         cb({
             ok = true,
@@ -948,9 +1109,13 @@ local TATTOO_GROUP_PARTS = { Head = 'headwear', Torso = 'top', Arms = 'top', Bac
 ---previewed. Bares the covering part (Config.tattoo.undress.previewInCreator).
 ---The change goes through temporaryOverride, so it is never saved.
 local function previewTattooArea(ped, model, before, after)
-    if activeSession.service == 'tattoo' then return end
+    if activeSession.service == 'tattoo' then
+        return
+    end
     local cfg = Config.tattoo and Config.tattoo.undress
-    if type(cfg) ~= 'table' or cfg.previewInCreator == false then return end
+    if type(cfg) ~= 'table' or cfg.previewInCreator == false then
+        return
+    end
 
     local counts = Shared.tattooCounts(before)
     for _, id in ipairs(after) do
@@ -959,15 +1124,23 @@ local function previewTattooArea(ped, model, before, after)
         else
             local tattoo = Shared.tattooById(model, id)
             local part = tattoo and undressPartById(cfg, TATTOO_GROUP_PARTS[tattoo.group])
-            if part then setPartUndressed(ped, model, part, true) end
+            if part then
+                setPartUndressed(ped, model, part, true)
+            end
         end
     end
 end
 
 RegisterNUICallback('kora_clothing:nui:setTattoos', function(data, cb)
-    if not activeSession or type(data) ~= 'table' then cb({ ok = false }); return end
+    if not activeSession or type(data) ~= 'table' then
+        cb({ ok = false })
+        return
+    end
     local policy = Config.services[activeSession.service] or {}
-    if not policy.tattoos then cb({ ok = false }); return end
+    if not policy.tattoos then
+        cb({ ok = false })
+        return
+    end
     local ped = PlayerPedId()
     local model = currentModelName(ped)
     local before = previewTattoos
@@ -982,16 +1155,22 @@ end)
 RegisterNUICallback('kora_clothing:nui:setUndress', function(data, cb)
     local cfg = undressConfig()
     if not activeSession or activeSession.service ~= 'tattoo' or not cfg or type(data) ~= 'table' then
-        cb({ ok = false }); return
+        cb({ ok = false })
+        return
     end
     local ped = PlayerPedId()
     local model = currentModelName(ped)
     local undressed = data.undressed == true
     if data.part == 'all' then
-        for _, part in ipairs(cfg.parts or {}) do setPartUndressed(ped, model, part, undressed) end
+        for _, part in ipairs(cfg.parts or {}) do
+            setPartUndressed(ped, model, part, undressed)
+        end
     else
         local part = undressPartById(cfg, data.part)
-        if not part then cb({ ok = false }); return end
+        if not part then
+            cb({ ok = false })
+            return
+        end
         setPartUndressed(ped, model, part, undressed)
     end
     cb({ ok = true, active = activeUndressParts(cfg) })
@@ -1001,7 +1180,8 @@ end)
 -- or shoes, `removed` which way. The reply is every switch's real state.
 RegisterNUICallback('kora_clothing:nui:setClothingToggle', function(data, cb)
     if not activeSession or type(data) ~= 'table' or not toggleOffered(activeSession.service, data.id) then
-        cb({ ok = false }); return
+        cb({ ok = false })
+        return
     end
     local ped = PlayerPedId()
     setPartUndressed(ped, currentModelName(ped), togglePart(data.id), data.removed == true)
@@ -1009,20 +1189,31 @@ RegisterNUICallback('kora_clothing:nui:setClothingToggle', function(data, cb)
 end)
 
 RegisterNUICallback('kora_clothing:nui:setHairColor', function(data, cb)
-    if not activeSession or type(data) ~= 'table' then cb({ ok = false }); return end
+    if not activeSession or type(data) ~= 'table' then
+        cb({ ok = false })
+        return
+    end
     -- Same gate the server applies at confirm time, so the preview can never
     -- show a recolour a clothing shop's merge would silently throw away.
     local policy = servicePolicy(activeSession.service)
-    if not Shared.componentAllowed(policy, 2) then cb({ ok = false }); return end
+    if not Shared.componentAllowed(policy, 2) then
+        cb({ ok = false })
+        return
+    end
     local ped = PlayerPedId()
     refreshHairVariation(ped)
     applyHairColor(ped, data.color, data.highlight)
-    if type(SetPedHeadOverlay) == 'function' then applyHeadOverlays(ped) end
+    if type(SetPedHeadOverlay) == 'function' then
+        applyHeadOverlays(ped)
+    end
     cb({ ok = true, color = previewHair.color, highlight = previewHair.highlight })
 end)
 
 RegisterNUICallback('kora_clothing:nui:setHead', function(data, cb)
-    if not activeSession or type(data) ~= 'table' then cb({ ok = false }); return end
+    if not activeSession or type(data) ~= 'table' then
+        cb({ ok = false })
+        return
+    end
     local policy = servicePolicy(activeSession.service)
     if not Shared.headEditable(policy) then
         cb({ ok = false })
@@ -1037,7 +1228,10 @@ RegisterNUICallback('kora_clothing:nui:setHead', function(data, cb)
 end)
 
 RegisterNUICallback('kora_clothing:nui:camera', function(data, cb)
-    if type(data) ~= 'table' then cb({}); return end
+    if type(data) ~= 'table' then
+        cb({})
+        return
+    end
     -- `category` is a clothing or tattoo group picked in the menu; `zone` is
     -- the toolbar's explicit choice and always applies.
     if data.zone then
@@ -1049,7 +1243,9 @@ RegisterNUICallback('kora_clothing:nui:camera', function(data, cb)
 end)
 
 RegisterNUICallback('kora_clothing:nui:rotate', function(data, cb)
-    if type(data) == 'table' then Camera.rotate(data.deltaDeg) end
+    if type(data) == 'table' then
+        Camera.rotate(data.deltaDeg)
+    end
     cb({})
 end)
 
@@ -1057,11 +1253,17 @@ end)
 -- (`origin` x/y, 0..1 of the screen, from the NUI). Only while the cursor was
 -- hidden for the drag; a visible one would be seen to jump.
 local function restoreDragCursor(origin)
-    if Config.rotateRestoreCursor == false or not activeSession or type(origin) ~= 'table' then return end
+    if Config.rotateRestoreCursor == false or not activeSession or type(origin) ~= 'table' then
+        return
+    end
     local x, y = tonumber(origin.x), tonumber(origin.y)
-    if not x or not y or x ~= x or y ~= y or type(SetCursorLocation) ~= 'function' then return end
+    if not x or not y or x ~= x or y ~= y or type(SetCursorLocation) ~= 'function' then
+        return
+    end
     local plain = not RotateControl or RotateControl.mode(activeSession.service) == 'plain'
-    if plain and Config.rotateHideCursor == false and Config.rotateDragCursor ~= 'hidden' then return end
+    if plain and Config.rotateHideCursor == false and Config.rotateDragCursor ~= 'hidden' then
+        return
+    end
     SetCursorLocation(math.max(0.0, math.min(1.0, x)), math.max(0.0, math.min(1.0, y)))
 end
 
@@ -1070,7 +1272,9 @@ end
 -- controls drag puts the cursor back itself; any other drag does it here.
 RegisterNUICallback('kora_clothing:nui:rotateEnd', function(data, cb)
     Camera.rotateEnd()
-    if not stopRotate('nui') then restoreDragCursor(data) end
+    if not stopRotate('nui') then
+        restoreDragCursor(data)
+    end
     cb({})
 end)
 
@@ -1089,21 +1293,33 @@ end)
 -- Config.rotateMode = 'recenter': the cursor got close to a screen edge mid-drag.
 RegisterNUICallback('kora_clothing:nui:recenter', function(_, cb)
     local moved = false
-    if activeSession and RotateControl then moved = RotateControl.recenter(activeSession.service) end
+    if activeSession and RotateControl then
+        moved = RotateControl.recenter(activeSession.service)
+    end
     cb({ moved = moved })
 end)
 
 RegisterNUICallback('kora_clothing:nui:zoom', function(data, cb)
-    if type(data) == 'table' then Camera.zoom(data.delta) end
+    if type(data) == 'table' then
+        Camera.zoom(data.delta)
+    end
     cb({})
 end)
 
 RegisterNUICallback('kora_clothing:nui:loadOutfit', function(data, cb)
-    if not activeSession or type(data) ~= 'table' then cb({ ok = false }); return end
+    if not activeSession or type(data) ~= 'table' then
+        cb({ ok = false })
+        return
+    end
     local model, skin = Kora.callback.trigger('kora_clothing:server:getOutfitSkin', tonumber(data.id))
-    if not model then cb({ ok = false }); return end
+    if not model then
+        cb({ ok = false })
+        return
+    end
     local wasUndressed = {}
-    for id in pairs(undressActive) do wasUndressed[#wasUndressed + 1] = id end
+    for id in pairs(undressActive) do
+        wasUndressed[#wasUndressed + 1] = id
+    end
     applyModel(model, skin)
     local ped = PlayerPedId()
     -- The outfit replaced every component, so the recorded originals are stale:
@@ -1118,8 +1334,12 @@ RegisterNUICallback('kora_clothing:nui:loadOutfit', function(data, cb)
             local part = togglePart(item)
             if undressActive[part.id] then
                 if temporaryOverride then
-                    for _, entry in ipairs(part[Shared.modelGender(model)] or {}) do temporaryOverride.components[tonumber(entry.id)] = nil end
-                    for _, id in ipairs(part.props or {}) do temporaryOverride.props[id] = nil end
+                    for _, entry in ipairs(part[Shared.modelGender(model)] or {}) do
+                        temporaryOverride.components[tonumber(entry.id)] = nil
+                    end
+                    for _, id in ipairs(part.props or {}) do
+                        temporaryOverride.props[id] = nil
+                    end
                 end
                 setPartUndressed(ped, model, part, true)
             end
@@ -1144,7 +1364,9 @@ end)
 -- other server-side rejection of these actions already is.
 local function triggerOrError(name, ...)
     local ok, err = Kora.events.trigger(name, ...)
-    if not ok then TriggerEvent('kora_clothing:client:sessionError', err) end
+    if not ok then
+        TriggerEvent('kora_clothing:client:sessionError', err)
+    end
 end
 
 RegisterNUICallback('kora_clothing:nui:deleteOutfit', function(data, cb)
@@ -1155,7 +1377,10 @@ RegisterNUICallback('kora_clothing:nui:deleteOutfit', function(data, cb)
 end)
 
 RegisterNUICallback('kora_clothing:nui:confirm', function(data, cb)
-    if not activeSession then cb({ ok = false }); return end
+    if not activeSession then
+        cb({ ok = false })
+        return
+    end
     local ped = PlayerPedId()
     triggerOrError('kora_clothing:server:confirmSession', {
         model = currentModelName(ped),
@@ -1166,7 +1391,10 @@ RegisterNUICallback('kora_clothing:nui:confirm', function(data, cb)
 end)
 
 RegisterNUICallback('kora_clothing:nui:cancel', function(_, cb)
-    if not activeSession or activeSession.mandatory then cb({ ok = false }); return end
+    if not activeSession or activeSession.mandatory then
+        cb({ ok = false })
+        return
+    end
     triggerOrError('kora_clothing:server:cancelSession')
     cb({ ok = true })
 end)
@@ -1175,7 +1403,6 @@ end)
 -- (browsing hairstyles, toggling the shirt) over a half-undressed body: put the
 -- preview clothing back and end the session through the normal Cancel path.
 -- A mandatory session cannot be cancelled, so it only restores the clothing.
---
 -- Last stand keeps the ped alive above the fatal health line, so IsEntityDead
 -- alone never fires for it: kora_ambulance publishes `emsDown`
 -- ('laststand' | 'dead' | false) on the player state bag, which is read here too.
@@ -1187,12 +1414,16 @@ end
 -- so nothing here has to poll while a menu is open.
 local function pedIsDead()
     local cache = Kora and Kora.cache
-    if cache and cache.isDead then return cache.isDead() == true end
+    if cache and cache.isDead then
+        return cache.isDead() == true
+    end
     return IsEntityDead(PlayerPedId())
 end
 
 playerIsDowned = function()
-    if closeWhenDowned() and LocalPlayer.state.emsDown then return true end
+    if closeWhenDowned() and LocalPlayer.state.emsDown then
+        return true
+    end
     return pedIsDead()
 end
 
@@ -1203,18 +1434,24 @@ local function closesOnDeath(session)
 end
 
 local function endSessionDowned(session)
-    if session.downedHandled then return end
+    if session.downedHandled then
+        return
+    end
     session.downedHandled = true
     restoreTemporaryOverride(PlayerPedId())
     undressActive = {}
-    if not session.mandatory then triggerOrError('kora_clothing:server:cancelSession') end
+    if not session.mandatory then
+        triggerOrError('kora_clothing:server:cancelSession')
+    end
 end
 
 local deathEvents = false
 if Kora and Kora.cache and Kora.cache.onChange then
     deathEvents = pcall(Kora.cache.onChange, 'isDead', function(dead)
         local session = activeSession
-        if dead and session and closesOnDeath(session) then endSessionDowned(session) end
+        if dead and session and closesOnDeath(session) then
+            endSessionDowned(session)
+        end
     end)
 end
 
@@ -1222,7 +1459,9 @@ end
 -- menu is open. With the cache, the isDead change above and the emsDown
 -- state bag below cover it.
 startUndressDeathWatch = function(session)
-    if deathEvents then return end
+    if deathEvents then
+        return
+    end
     CreateThread(function()
         while activeSession == session do
             if playerIsDowned() then
@@ -1236,7 +1475,9 @@ startUndressDeathWatch = function(session)
 end
 
 AddStateBagChangeHandler('emsDown', ('player:%s'):format(GetPlayerServerId(PlayerId())), function(_, _, value)
-    if value and activeSession and closeWhenDowned() then endSessionDowned(activeSession) end
+    if value and activeSession and closeWhenDowned() then
+        endSessionDowned(activeSession)
+    end
 end)
 
 -- A session still recorded here while no NUI has focus has lost its screen:
@@ -1244,15 +1485,21 @@ end)
 -- of it and have the server drop it too, so the new request is served rather
 -- than ignored until a reconnect. False while the menu really is on screen.
 local function clearStaleSession()
-    if activeSession.mandatory then return false end
-    if type(IsNuiFocused) ~= 'function' or IsNuiFocused() then return false end
+    if activeSession.mandatory then
+        return false
+    end
+    if type(IsNuiFocused) ~= 'function' or IsNuiFocused() then
+        return false
+    end
     closeSessionLocally({ ok = true, cancelled = true })
     triggerOrError('kora_clothing:server:cancelSession')
     return true
 end
 
 local function openSession(mode, extra)
-    if activeSession and not clearStaleSession() then return end
+    if activeSession and not clearStaleSession() then
+        return
+    end
     if closeWhenDowned() and Config.closeWhenDowned.blockOpen and playerIsDowned() then
         notify("You can't use this while you're down.", 'error')
         return
@@ -1266,7 +1513,6 @@ end
 -- for a brand-new character too (QBCore:Client:OnPlayerLoaded is the same
 -- adopt() path createCharacter uses), where it's a no-op since
 -- qb-clothing:server:getSkin has nothing saved yet.
---
 -- Bumped once per call and captured as `generation`: the callback trigger
 -- below is a network round trip, so two calls can legitimately be in flight
 -- at once (a real fresh login fires BOTH this event and the state-bag
@@ -1282,26 +1528,38 @@ local function applySavedSkin()
 
     CreateThread(function()
         local model, skin = Kora.callback.trigger('qb-clothing:server:getSkin')
-        if generation ~= skinApplyGeneration then return end
+        if generation ~= skinApplyGeneration then
+            return
+        end
 
         -- The callback trigger is a network round trip -- a fitting-room
         -- session can legitimately open while it's in flight (e.g. another
         -- resource calls exports.kora_clothing:OpenWardrobe() right after
         -- login). Applying a late-arriving saved skin at that point would
         -- silently clobber whatever the player is currently trying on.
-        if not model or activeSession then return end
-        if not applyModel(model, skin) then return end
+        if not model or activeSession then
+            return
+        end
+        if not applyModel(model, skin) then
+            return
+        end
 
         local retry = Config.loginColourReapply
-        if type(retry) ~= 'table' or retry.enabled ~= true then return end
+        if type(retry) ~= 'table' or retry.enabled ~= true then
+            return
+        end
         local previous = 0
         for _, delay in ipairs(retry.delays or {}) do
             Wait(math.max(0, delay - previous))
             previous = delay
             -- A newer login apply, or a fitting-room session, owns the ped now.
-            if generation ~= skinApplyGeneration or activeSession then return end
+            if generation ~= skinApplyGeneration or activeSession then
+                return
+            end
             local ped = PlayerPedId()
-            if currentModelName(ped) ~= model then return end
+            if currentModelName(ped) ~= model then
+                return
+            end
             reapplyColours(ped, skin or {})
         end
     end)
@@ -1321,7 +1579,9 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', applySavedSkin)
 local CLOTHING_LOGIN_STATE = 'kora_core:loggedIn'
 
 local function reconcileClothingLogin(value)
-    if value == true then applySavedSkin() end
+    if value == true then
+        applySavedSkin()
+    end
 end
 
 local clothingLocalPlayerBag = ('player:%s'):format(GetPlayerServerId(PlayerId()))
@@ -1335,7 +1595,9 @@ reconcileClothingLogin(LocalPlayer.state[CLOTHING_LOGIN_STATE] == true)
 -- is used from inventory. Never applied while a fitting-room session is open
 -- -- that would clobber whatever the player is currently trying on.
 RegisterNetEvent('kora_clothing:client:wearItem', function(model, skin)
-    if activeSession then return end
+    if activeSession then
+        return
+    end
     applyModel(model, skin)
 end)
 
@@ -1343,7 +1605,6 @@ end)
 -- kora_core's compat (qb-multicharacter:server:createCharacter handler) fires
 -- this client event ONLY on successful character creation, never on an
 -- existing-character login (that path goes through qb-spawn instead).
---
 -- It is NOT, however, a "you are in the world" signal. kora_multichar answers it
 -- by opening the mandatory cinematic spawn carousel, and the fitting room must
 -- not land on top of that -- nor on the teleport/resurrect/fade-in that
@@ -1357,9 +1618,15 @@ local DEFAULT_POPULATION_BUDGET = 3
 local populationSuppressed = false
 
 suppressPopulation = function(on)
-    if on == populationSuppressed then return end
-    if on and Config.bucket.suppressClientPopulation == false then return end
-    if type(SetPedPopulationBudget) ~= 'function' then return end
+    if on == populationSuppressed then
+        return
+    end
+    if on and Config.bucket.suppressClientPopulation == false then
+        return
+    end
+    if type(SetPedPopulationBudget) ~= 'function' then
+        return
+    end
     populationSuppressed = on
     local budget = on and 0 or DEFAULT_POPULATION_BUDGET
     SetPedPopulationBudget(budget)
@@ -1408,10 +1675,16 @@ end)
 -- the armed flag is checked as well so that an ordinary login can never open
 -- the creation fitting room even if the two ever disagree.
 AddEventHandler('kora_multichar:client:spawnComplete', function(isNew)
-    if not firstCharacterArmed then return end
+    if not firstCharacterArmed then
+        return
+    end
     firstCharacterArmed = false
-    if isNew ~= true then suppressPopulation(false) end
-    if isNew ~= true then return end
+    if isNew ~= true then
+        suppressPopulation(false)
+    end
+    if isNew ~= true then
+        return
+    end
     TriggerEvent('qb-clothing:client:CreateFirstCharacter')
 end)
 
@@ -1422,9 +1695,13 @@ end)
 -- false when disabled, when the citizen already has a saved appearance, or when
 -- the server did not answer.
 exports('applyStarterAppearance', function()
-    if activeSession then return false end
+    if activeSession then
+        return false
+    end
     local model, skin = Kora.callback.trigger('kora_clothing:server:getStarterAppearance')
-    if type(model) ~= 'string' or type(skin) ~= 'table' then return false end
+    if type(model) ~= 'string' or type(skin) ~= 'table' then
+        return false
+    end
     return applyModel(model, skin)
 end)
 
@@ -1436,13 +1713,19 @@ end)
 -- the shop uses its own zone. The two spheres can overlap, so the text prompt
 -- counts how many of them the player is inside rather than trusting one exit.
 local function shopPointCoords(shop)
-    if not Config.clothingShopPoints or shop.service ~= 'clothing' or type(shop.points) ~= 'table' then return nil end
+    if not Config.clothingShopPoints or shop.service ~= 'clothing' or type(shop.points) ~= 'table' then
+        return nil
+    end
     local list = {}
     for _, key in ipairs({ 'register', 'racks' }) do
         local point = shop.points[key]
-        if point then list[#list + 1] = vector3(point.x, point.y, point.z) end
+        if point then
+            list[#list + 1] = vector3(point.x, point.y, point.z)
+        end
     end
-    if #list == 0 then return nil end
+    if #list == 0 then
+        return nil
+    end
     return list
 end
 
@@ -1465,7 +1748,8 @@ local function openNearestShop(service)
             if pointCoords then
                 distance = math.huge
                 for _, point in ipairs(pointCoords) do
-                    distance = math.min(distance, #(coords - point) - (Config.clothingPointRadius - Config.interactDistance))
+                    distance =
+                        math.min(distance, #(coords - point) - (Config.clothingPointRadius - Config.interactDistance))
                 end
             end
             if not nearestDistance or distance < nearestDistance then
@@ -1487,7 +1771,9 @@ end
 RegisterNetEvent('kora_clothing:client:openNearestShop', openNearestShop)
 
 RegisterNetEvent('qb-clothing:client:openMenu', function(shopType)
-    if shopType == nil then return openNearestShop('clothing') end
+    if shopType == nil then
+        return openNearestShop('clothing')
+    end
     openSession('shop', type(shopType) == 'table' and shopType or { shopId = tonumber(shopType) or 1 })
 end)
 
@@ -1504,29 +1790,56 @@ RegisterNetEvent('kora_clothing:client:openAdminSession', function(service)
 end)
 
 local STOCK_COMPONENT_IDS = {
-    face = 0, mask = 1, hair = 2, arms = 3, pants = 4, bag = 5, shoes = 6,
-    accessory = 7, ['t-shirt'] = 8, vest = 9, decals = 10, torso2 = 11,
+    face = 0,
+    mask = 1,
+    hair = 2,
+    arms = 3,
+    pants = 4,
+    bag = 5,
+    shoes = 6,
+    accessory = 7,
+    ['t-shirt'] = 8,
+    vest = 9,
+    decals = 10,
+    torso2 = 11,
 }
 local STOCK_PROP_IDS = { hat = 0, glass = 1, ear = 2, watch = 6, bracelet = 7 }
 
 local function stockEntry(entry)
-    if type(entry) ~= 'table' then return nil end
+    if type(entry) ~= 'table' then
+        return nil
+    end
     local item, texture = tonumber(entry.item), tonumber(entry.texture) or 0
-    if not item or item ~= item then return nil end
+    if not item or item ~= item then
+        return nil
+    end
     return math.floor(item), math.max(0, math.floor(texture))
 end
 
 local function setOutfitComponent(ped, id, drawable, texture)
-    if drawable < 0 then drawable = 0 end
-    if drawable >= GetNumberOfPedDrawableVariations(ped, id) then return end
-    if texture >= GetNumberOfPedTextureVariations(ped, id, drawable) then texture = 0 end
+    if drawable < 0 then
+        drawable = 0
+    end
+    if drawable >= GetNumberOfPedDrawableVariations(ped, id) then
+        return
+    end
+    if texture >= GetNumberOfPedTextureVariations(ped, id, drawable) then
+        texture = 0
+    end
     SetPedComponentVariation(ped, id, drawable, texture, 0)
 end
 
 local function setOutfitProp(ped, id, drawable, texture)
-    if drawable <= 0 then ClearPedProp(ped, id); return end
-    if drawable >= GetNumberOfPedPropDrawableVariations(ped, id) then return end
-    if texture >= GetNumberOfPedPropTextureVariations(ped, id, drawable) then texture = 0 end
+    if drawable <= 0 then
+        ClearPedProp(ped, id)
+        return
+    end
+    if drawable >= GetNumberOfPedPropDrawableVariations(ped, id) then
+        return
+    end
+    if texture >= GetNumberOfPedPropTextureVariations(ped, id, drawable) then
+        texture = 0
+    end
     SetPedPropIndex(ped, id, drawable, texture, true)
 end
 
@@ -1545,7 +1858,9 @@ local function overlayStockOutfit(ped, data)
     end
     for key, id in pairs(STOCK_PROP_IDS) do
         local drawable, texture = stockEntry(data[key])
-        if drawable then setOutfitProp(ped, id, drawable, texture) end
+        if drawable then
+            setOutfitProp(ped, id, drawable, texture)
+        end
     end
 end
 
@@ -1558,7 +1873,9 @@ local function decodeStockTable(value)
 end
 
 RegisterNetEvent('qb-clothing:client:loadOutfit', function(outfit)
-    if type(outfit) ~= 'table' then return end
+    if type(outfit) ~= 'table' then
+        return
+    end
     local data = outfit.outfitData ~= nil and decodeStockTable(outfit.outfitData) or nil
     if data then
         overlayStockOutfit(PlayerPedId(), data)
@@ -1567,13 +1884,17 @@ RegisterNetEvent('qb-clothing:client:loadOutfit', function(outfit)
         end
         return
     end
-    if outfit.outfitData ~= nil or not Shared.isFreemodeModel(outfit.model) then return end
+    if outfit.outfitData ~= nil or not Shared.isFreemodeModel(outfit.model) then
+        return
+    end
     applyModel(outfit.model, outfit.skin)
 end)
 
 local function stockSkinToKora(data)
     local skin = { components = {}, props = {}, head = {} }
-    for _, id in pairs(STOCK_COMPONENT_IDS) do skin.components[tostring(id)] = { d = 0, t = 0 } end
+    for _, id in pairs(STOCK_COMPONENT_IDS) do
+        skin.components[tostring(id)] = { d = 0, t = 0 }
+    end
     for key, id in pairs(STOCK_COMPONENT_IDS) do
         local drawable, texture = stockEntry(data[key])
         if drawable and key ~= 'hair' then
@@ -1585,7 +1906,9 @@ local function stockSkinToKora(data)
     end
     for key, id in pairs(STOCK_PROP_IDS) do
         local drawable, texture = stockEntry(data[key])
-        if drawable and drawable > 0 then skin.props[tostring(id)] = { d = drawable, t = texture } end
+        if drawable and drawable > 0 then
+            skin.props[tostring(id)] = { d = drawable, t = texture }
+        end
     end
     local _, skinTone = stockEntry(data.face)
     skin.head.skinTone = skinTone
@@ -1599,20 +1922,32 @@ end
 local function freemodeModelName(ped)
     local hash = GetEntityModel(ped)
     for _, name in pairs(Shared.models) do
-        if hash == joaat(name) then return name end
+        if hash == joaat(name) then
+            return name
+        end
     end
     return nil
 end
 
 local function loadStockClothing(data, ped)
     data = decodeStockTable(data)
-    if not data then return false end
-    if type(ped) ~= 'number' or ped == 0 then ped = PlayerPedId() end
-    if not DoesEntityExist(ped) then return false end
+    if not data then
+        return false
+    end
+    if type(ped) ~= 'number' or ped == 0 then
+        ped = PlayerPedId()
+    end
+    if not DoesEntityExist(ped) then
+        return false
+    end
     local model = freemodeModelName(ped)
-    if not model then return false end
+    if not model then
+        return false
+    end
     local skin = stockSkinToKora(data)
-    if ped == PlayerPedId() then skin.tattoos = previewTattoos end
+    if ped == PlayerPedId() then
+        skin.tattoos = previewTattoos
+    end
     applySkin(ped, skin, model)
     return true
 end
@@ -1622,51 +1957,83 @@ RegisterNetEvent('qb-clothing:client:loadPlayerClothing', function(data, ped)
 end)
 
 local function freemodeNameFromAny(model)
-    if type(model) == 'string' and Shared.isFreemodeModel(model) then return model end
+    if type(model) == 'string' and Shared.isFreemodeModel(model) then
+        return model
+    end
     local hash = tonumber(model)
-    if not hash then return nil end
+    if not hash then
+        return nil
+    end
     for _, name in pairs(Shared.models) do
-        if hash == joaat(name) then return name end
+        if hash == joaat(name) then
+            return name
+        end
     end
     return nil
 end
 
 RegisterNetEvent('qb-clothes:loadSkin', function(isNew, model, data)
-    if activeSession or isNew == true then return end
+    if activeSession or isNew == true then
+        return
+    end
     local name = freemodeNameFromAny(model)
     data = decodeStockTable(data)
-    if not name or not data then return end
+    if not name or not data then
+        return
+    end
     if type(data.components) == 'table' or type(data.props) == 'table' then
         applyModel(name, data)
         return
     end
     local ped = switchModel(name)
-    if ped then loadStockClothing(data, ped) end
+    if ped then
+        loadStockClothing(data, ped)
+    end
 end)
 
 local QUICK_PART_FOR = {
-    top = 'shirt', shirt = 'shirt', pants = 'pants', shoes = 'shoes', neck = 'chain', mask = 'mask',
-    vest = 'vest', bag = 'bag', bagoff = 'bag', hat = 'hat', glasses = 'glasses', visor = 'visor',
-    ear = 'ears', watch = 'watch', bracelet = 'bracelet',
+    top = 'shirt',
+    shirt = 'shirt',
+    pants = 'pants',
+    shoes = 'shoes',
+    neck = 'chain',
+    mask = 'mask',
+    vest = 'vest',
+    bag = 'bag',
+    bagoff = 'bag',
+    hat = 'hat',
+    glasses = 'glasses',
+    visor = 'visor',
+    ear = 'ears',
+    watch = 'watch',
+    bracelet = 'bracelet',
 }
 
 local function toggleQuickPart(which)
-    if type(which) == 'table' then which = which.id end
+    if type(which) == 'table' then
+        which = which.id
+    end
     local part = QUICK_PART_FOR[tostring(which or ''):lower()]
-    if part and QuickToggle and QuickToggle.run then QuickToggle.run(part) end
+    if part and QuickToggle and QuickToggle.run then
+        QuickToggle.run(part)
+    end
 end
 
 RegisterNetEvent('qb-radialmenu:ToggleClothing', toggleQuickPart)
 RegisterNetEvent('qb-radialmenu:ToggleProps', toggleQuickPart)
 RegisterNetEvent('qb-radialmenu:ResetClothing', function()
-    if QuickToggle and QuickToggle.run then QuickToggle.run('reset') end
+    if QuickToggle and QuickToggle.run then
+        QuickToggle.run('reset')
+    end
 end)
 
 local ADJUST_FACEWEAR_PART = { [1] = 'hat', [2] = 'glasses', [3] = 'ears', [4] = 'mask', [5] = 'shirt' }
 
 RegisterNetEvent('qb-clothing:client:adjustfacewear', function(kind)
     local part = ADJUST_FACEWEAR_PART[tonumber(kind) or 0]
-    if part and QuickToggle and QuickToggle.run then QuickToggle.run(part) end
+    if part and QuickToggle and QuickToggle.run then
+        QuickToggle.run(part)
+    end
 end)
 
 -- Public modern form: exports.kora_clothing:OpenClothingRoom({ shopId = 1 }).
@@ -1674,12 +2041,24 @@ end)
 exports('OpenClothingRoom', function(options)
     openSession('shop', type(options) == 'table' and options or { shopId = tonumber(options) or 1 })
 end)
-exports('OpenWardrobe', function() openSession('wardrobe') end)
-exports('reloadSkin', function() applySavedSkin() end)
-exports('IsCreatingCharacter', function() return activeSession ~= nil and activeSession.mode == 'firstCharacter' end)
-exports('getOutfits', function() openSession('wardrobe') end)
-exports('IsClothingMenuOpen', function() return activeSession ~= nil end)
-exports('GetPedModels', function() return Shared.models end)
+exports('OpenWardrobe', function()
+    openSession('wardrobe')
+end)
+exports('reloadSkin', function()
+    applySavedSkin()
+end)
+exports('IsCreatingCharacter', function()
+    return activeSession ~= nil and activeSession.mode == 'firstCharacter'
+end)
+exports('getOutfits', function()
+    openSession('wardrobe')
+end)
+exports('IsClothingMenuOpen', function()
+    return activeSession ~= nil
+end)
+exports('GetPedModels', function()
+    return Shared.models
+end)
 -- Applies this resource's canonical component/prop/tattoo schema to an
 -- already-created ped. Character selectors use a local, non-networked clone,
 -- so replacing PlayerPedId() (applyModel's job) would be the wrong operation.
@@ -1694,7 +2073,9 @@ exports('ApplyAppearanceToPed', function(ped, model, skin)
     return true
 end)
 
-RegisterCommand('refreshskin', function() applySavedSkin() end, false)
+RegisterCommand('refreshskin', function()
+    applySavedSkin()
+end, false)
 
 -- Config.interactionMode = 'textui' replaces the target option with kora_lib's
 -- "[E] Open <shop>" prompt while the player is inside the shop zone. It is read
@@ -1709,9 +2090,13 @@ local function hideShopPrompt()
 end
 
 local function showShopPrompt()
-    if not textUiShop then return end
+    if not textUiShop then
+        return
+    end
     hideShopPrompt()
-    if activeSession then return end
+    if activeSession then
+        return
+    end
     textUiShop.handle = Kora.bridge.drawText(('Open %s'):format(textUiShop.label), { key = 'E', icon = 'Shirt' })
 end
 
@@ -1733,7 +2118,9 @@ local function registerTextUiShop(index, shop, zone)
             -- Only this shop's own exit clears it: with neighbouring zones the
             -- enter of the next one can arrive before the exit of the last, and
             -- a shop's register and rack spheres overlap.
-            if inside > 0 or not textUiShop or textUiShop.index ~= index then return end
+            if inside > 0 or not textUiShop or textUiShop.index ~= index then
+                return
+            end
             hideShopPrompt()
             textUiShop = nil
         end,
@@ -1745,7 +2132,8 @@ local function registerTextUiShop(index, shop, zone)
             Kora.zones.sphere({
                 coords = coords,
                 radius = Config.clothingPointRadius,
-                onEnter = callbacks.onEnter, onExit = callbacks.onExit,
+                onEnter = callbacks.onEnter,
+                onExit = callbacks.onExit,
             })
         end
         return
@@ -1753,8 +2141,12 @@ local function registerTextUiShop(index, shop, zone)
 
     if zone.points then
         Kora.zones.poly({
-            points = zone.points, thickness = zone.thickness, minZ = zone.minZ, maxZ = zone.maxZ,
-            onEnter = callbacks.onEnter, onExit = callbacks.onExit,
+            points = zone.points,
+            thickness = zone.thickness,
+            minZ = zone.minZ,
+            maxZ = zone.maxZ,
+            onEnter = callbacks.onEnter,
+            onExit = callbacks.onExit,
         })
         return
     end
@@ -1762,7 +2154,8 @@ local function registerTextUiShop(index, shop, zone)
         coords = vector3(shop.coords.x, shop.coords.y, shop.coords.z),
         size = zone.size or Config.shopZoneDefault.size,
         rotation = zone.rotation or shop.coords.w,
-        onEnter = callbacks.onEnter, onExit = callbacks.onExit,
+        onEnter = callbacks.onEnter,
+        onExit = callbacks.onExit,
     })
 end
 
@@ -1773,7 +2166,6 @@ end
 -- attached to it. A zone is geometry -- it is where the config says it is,
 -- always. The optional ped (Config.shopPeds) is therefore pure set dressing
 -- and deliberately carries no options of its own.
---
 -- Note the shape difference against addEntity/addModel: the zone APIs take ONE
 -- opts table with `options` INSIDE it, where addEntity takes the options array
 -- as its own positional argument (see kora_target/client/state.lua).
@@ -1783,7 +2175,9 @@ local function registerTargetShop(index, shop, zone)
             label = ('Open %s'):format(shop.label),
             icon = 'Shirt',
             distance = Config.interactDistance,
-            onSelect = function() openSession('shop', { shopId = index }) end,
+            onSelect = function()
+                openSession('shop', { shopId = index })
+            end,
         },
     }
     -- A polygon's centroid can sit inside a wall, so the sprite is anchored on
@@ -1852,18 +2246,29 @@ local storefrontZones = {} -- shop index -> kora_target zone id ('target' intera
 local storefrontExtraZones = {} -- shop index -> every zone id of a register/rack shop (includes the one above)
 
 local function showStorefront(index)
-    if Config.interactionMode == 'textui' or storefrontZones[index] then return end
+    if Config.interactionMode == 'textui' or storefrontZones[index] then
+        return
+    end
     local shop = Config.shops[index]
-    storefrontZones[index], storefrontExtraZones[index] = registerTargetShop(index, shop, shop.zone or Config.shopZoneDefault)
+    storefrontZones[index], storefrontExtraZones[index] =
+        registerTargetShop(index, shop, shop.zone or Config.shopZoneDefault)
 end
 
 local function hideStorefront(index)
     local id = storefrontZones[index]
-    if not id then return end
+    if not id then
+        return
+    end
     storefrontZones[index] = nil
-    pcall(function() exports.kora_target:removeZone(id) end)
+    pcall(function()
+        exports.kora_target:removeZone(id)
+    end)
     for _, extraId in ipairs(storefrontExtraZones[index] or {}) do
-        if extraId ~= id then pcall(function() exports.kora_target:removeZone(extraId) end) end
+        if extraId ~= id then
+            pcall(function()
+                exports.kora_target:removeZone(extraId)
+            end)
+        end
     end
     storefrontExtraZones[index] = nil
 end
@@ -1875,19 +2280,27 @@ end
 
 ---@return string? model, table? coords, string? scenario  -- nil when this shop gets no artist
 local function tattooPedSpec(shop)
-    if shop.service ~= 'tattoo' or shop.tattooPed == false then return nil end
+    if shop.service ~= 'tattoo' or shop.tattooPed == false then
+        return nil
+    end
     local peds = Config.tattoo.peds
     local override = type(shop.tattooPed) == 'table' and shop.tattooPed or {}
     local model = override.model or shop.ped or peds.model
     local coords = override.coords or shop.coords
-    if type(model) ~= 'string' or model == '' or not coords then return nil end
+    if type(model) ~= 'string' or model == '' or not coords then
+        return nil
+    end
     local scenario = override.scenario
-    if scenario == nil then scenario = peds.scenario end
+    if scenario == nil then
+        scenario = peds.scenario
+    end
     return model, coords, scenario
 end
 
 local function applyTattooPedAlpha(ped, faded)
-    if not DoesEntityExist(ped) then return end
+    if not DoesEntityExist(ped) then
+        return
+    end
     if faded then
         SetEntityAlpha(ped, math.max(0, math.min(255, math.floor(tonumber(Config.tattoo.peds.alpha) or 0))), false)
     else
@@ -1898,7 +2311,9 @@ end
 setTattooPedsFaded = function(faded)
     tattooPedsFaded = faded == true and tattooPedsEnabled()
     for _, artist in pairs(tattooArtists) do
-        if artist.ped then applyTattooPedAlpha(artist.ped, tattooPedsFaded) end
+        if artist.ped then
+            applyTattooPedAlpha(artist.ped, tattooPedsFaded)
+        end
     end
 end
 
@@ -1907,14 +2322,22 @@ local function despawnTattooPed(index, artist, restore)
     local ped, targetId = artist.ped, artist.targetId
     artist.ped, artist.targetId = nil, nil
     if ped then
-        if targetId then pcall(function() exports.kora_target:removeEntity(ped, targetId) end) end
+        if targetId then
+            pcall(function()
+                exports.kora_target:removeEntity(ped, targetId)
+            end)
+        end
         if restore == false then
-            if DoesEntityExist(ped) then DeleteEntity(ped) end
+            if DoesEntityExist(ped) then
+                DeleteEntity(ped)
+            end
         else
             Kora.entities.remove(ped)
         end
     end
-    if restore ~= false then showStorefront(index) end
+    if restore ~= false then
+        showStorefront(index)
+    end
 end
 
 local function spawnTattooPed(index, artist)
@@ -1925,10 +2348,17 @@ local function spawnTattooPed(index, artist)
     -- is usually not loaded yet, so a probe from above finds the roof and the
     -- frozen artist was left standing on it, out of sight.
     local ped = Kora.entities.create(artist.model, {
-        x = coords.x, y = coords.y, z = coords.z - 1.0, heading = tonumber(coords.w) or 0.0,
+        x = coords.x,
+        y = coords.y,
+        z = coords.z - 1.0,
+        heading = tonumber(coords.w) or 0.0,
     }, { preset = 'static' })
     if not ped then
-        Kora.logging.error('tattoo.artist_spawn_failed', 'Tattoo artist model could not be spawned', { model = tostring(artist.model) })
+        Kora.logging.error(
+            'tattoo.artist_spawn_failed',
+            'Tattoo artist model could not be spawned',
+            { model = tostring(artist.model) }
+        )
         return
     end
     -- The player may have left, or the option been changed, while the model streamed.
@@ -1941,10 +2371,14 @@ local function spawnTattooPed(index, artist)
     if type(artist.scenario) == 'string' and artist.scenario ~= '' then
         TaskStartScenarioInPlace(ped, artist.scenario, 0, true)
     end
-    if tattooPedsFaded then applyTattooPedAlpha(ped, true) end
+    if tattooPedsFaded then
+        applyTattooPedAlpha(ped, true)
+    end
 
     -- Text prompt servers open the shop from the zone prompt only.
-    if Config.interactionMode == 'textui' then return end
+    if Config.interactionMode == 'textui' then
+        return
+    end
 
     local ok, targetId = pcall(function()
         return exports.kora_target:addEntity(ped, {
@@ -1952,7 +2386,9 @@ local function spawnTattooPed(index, artist)
                 label = 'Get tattooed',
                 icon = 'Pen',
                 distance = Config.interactDistance,
-                onSelect = function() openSession('shop', { shopId = index }) end,
+                onSelect = function()
+                    openSession('shop', { shopId = index })
+                end,
             },
         }, Config.interactDistance)
     end)
@@ -1964,7 +2400,9 @@ end
 
 local function registerTattooArtist(index, shop)
     local model, coords, scenario = tattooPedSpec(shop)
-    if not model then return end
+    if not model then
+        return
+    end
     local artist = { model = model, coords = coords, scenario = scenario, inside = false, spawning = false }
     tattooArtists[index] = artist
     artist.zone = Kora.zones.sphere({
@@ -1972,13 +2410,21 @@ local function registerTattooArtist(index, shop)
         radius = tonumber(Config.tattoo.peds.scopeRadius) or 40.0,
         onEnter = function()
             artist.inside = true
-            if artist.spawning or artist.ped then return end
+            if artist.spawning or artist.ped then
+                return
+            end
             artist.spawning = true
             -- Model streaming yields; zone callbacks must not.
             CreateThread(function()
                 local ok, err = pcall(spawnTattooPed, index, artist)
                 artist.spawning = false
-                if not ok then Kora.logging.error('tattoo.artist_spawn_failed', 'Tattoo artist could not be spawned', { error = tostring(err) }) end
+                if not ok then
+                    Kora.logging.error(
+                        'tattoo.artist_spawn_failed',
+                        'Tattoo artist could not be spawned',
+                        { error = tostring(err) }
+                    )
+                end
             end)
         end,
         onExit = function()
@@ -1995,17 +2441,25 @@ local function refreshTattooArtists()
     for index, artist in pairs(tattooArtists) do
         tattooArtists[index] = nil
         artist.inside = false
-        if artist.zone then artist.zone.remove() end
+        if artist.zone then
+            artist.zone.remove()
+        end
         despawnTattooPed(index, artist)
     end
-    if not tattooPedsEnabled() then return end
-    for index, shop in ipairs(Config.shops) do registerTattooArtist(index, shop) end
+    if not tattooPedsEnabled() then
+        return
+    end
+    for index, shop in ipairs(Config.shops) do
+        registerTattooArtist(index, shop)
+    end
     setTattooPedsFaded(tattooPedsFaded)
 end
 
 if Kora and Kora.config and Kora.config.onChange then
     for _, key in ipairs({ 'enabled', 'scopeRadius', 'model', 'scenario' }) do
-        Kora.config.onChange('tattoo.peds.' .. key, function() refreshTattooArtists() end)
+        Kora.config.onChange('tattoo.peds.' .. key, function()
+            refreshTattooArtists()
+        end)
     end
 end
 
@@ -2018,7 +2472,9 @@ CreateThread(function()
             description = 'Open the clothing shop you are standing in',
             defaultKey = 'E',
             onPressed = function()
-                if not textUiShop or activeSession then return end
+                if not textUiShop or activeSession then
+                    return
+                end
                 -- The prompt stays until the session opens (see the
                 -- kora_clothing:client:openSession handler).
                 openSession('shop', { shopId = textUiShop.index })
@@ -2054,7 +2510,11 @@ CreateThread(function()
                     title = shop.label,
                     rows = {
                         { kind = 'name', label = 'Service', value = shop.service },
-                        { kind = 'wrappedText', value = shop.free and 'This service is free.' or 'Browse and purchase available customisations.' },
+                        {
+                            kind = 'wrappedText',
+                            value = shop.free and 'This service is free.'
+                                or 'Browse and purchase available customisations.',
+                        },
                     },
                 })
             end
@@ -2065,8 +2525,12 @@ CreateThread(function()
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
-    for index, artist in pairs(tattooArtists) do despawnTattooPed(index, artist, false) end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
+    for index, artist in pairs(tattooArtists) do
+        despawnTattooPed(index, artist, false)
+    end
     suppressPopulation(false)
     if activeSession then
         restoreHudForSession(activeSession)
@@ -2083,7 +2547,11 @@ AddEventHandler('onResourceStop', function(resource)
 end)
 
 -- Lets the /c quick toggles (client/quicktoggle.lua) stay out of the fitting room.
-if QuickToggle then QuickToggle.sessionActive = function() return activeSession ~= nil end end
+if QuickToggle then
+    QuickToggle.sessionActive = function()
+        return activeSession ~= nil
+    end
+end
 
 -- Deliberately absent in production. Same pattern as kora_target's
 -- Config.target.testMode -> Target._testRuntime: lets the standalone smoke
@@ -2091,8 +2559,13 @@ if QuickToggle then QuickToggle.sessionActive = function() return activeSession 
 if Config.testMode then
     KoraClothing = KoraClothing or {}
     KoraClothing._testRuntime = {
-        applySkin = applySkin, reapplyColours = reapplyColours, refreshHairVariation = refreshHairVariation,
-        currentSkinSnapshot = currentSkinSnapshot, headPayload = headPayload,
-        refreshTattooArtists = refreshTattooArtists, tattooArtists = tattooArtists, storefrontZones = storefrontZones,
+        applySkin = applySkin,
+        reapplyColours = reapplyColours,
+        refreshHairVariation = refreshHairVariation,
+        currentSkinSnapshot = currentSkinSnapshot,
+        headPayload = headPayload,
+        refreshTattooArtists = refreshTattooArtists,
+        tattooArtists = tattooArtists,
+        storefrontZones = storefrontZones,
     }
 end

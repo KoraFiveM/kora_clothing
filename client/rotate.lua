@@ -1,5 +1,4 @@
 -- Drag-to-rotate input that does not depend on the cursor staying on screen.
---
 -- Config.rotateMode, or the menu's own Config.rotateModeByService entry when set
 -- (none set by default: every menu follows Config.rotateMode, 'capture'):
 --   'plain'    a normal press/move/release drag in the NUI. Nothing happens
@@ -32,7 +31,6 @@
 --   'pointer'  the browser Pointer Lock request (Config.rotatePointerLock); the NUI
 --              turns the camera from movementX and never toggles NUI focus. FiveM's
 --              NUI refuses the lock, so in practice it falls back to recenter.
---
 -- In every mode the drag turns the PED (its heading), not the camera, unless
 -- Config.rotateTurnsPed is off (Camera.rotate decides): the camera stays where the
 -- menu put it, so it cannot swing through walls or the floor.
@@ -41,7 +39,7 @@ RotateControl = {}
 
 local LOOK_LR = 1
 local BUTTON_CONTROL = { [0] = 24, [2] = 25 } -- left = INPUT_ATTACK, right = INPUT_AIM
-local CANCEL_CONTROLS = { 177, 200, 202 }      -- backspace, pause/esc, cancel
+local CANCEL_CONTROLS = { 177, 200, 202 } -- backspace, pause/esc, cancel
 -- The held button may not be visible to the game until the first frame after the
 -- focus switch; give it this long before an unseen button counts as released.
 local PRESS_GRACE_MS = 400
@@ -55,8 +53,8 @@ local DEFAULT_MODE = 'capture'
 -- 'capture' mode. Degrees per pixel match the NUI's DRAG_ROTATION_DEG_PER_PIXEL
 -- (scaled by Config.rotateSensitivity), so a drag turns the same in every mode.
 local CAPTURE_DEG_PER_PIXEL = 0.15
-local CAPTURE_PULL = 0.08          -- pull the cursor back once it is this far (fraction of the screen) from the centre
-local CAPTURE_RETRY_FRAMES = 8     -- a pull still not seen after this many frames is sent again
+local CAPTURE_PULL = 0.08 -- pull the cursor back once it is this far (fraction of the screen) from the centre
+local CAPTURE_RETRY_FRAMES = 8 -- a pull still not seen after this many frames is sent again
 
 local active -- the running drag: { mode, control, startedAt, seen, movedAt, x, y, ... }
 
@@ -70,9 +68,15 @@ local active -- the running drag: { mode, control, startedAt, seen, movedAt, x, 
 function RotateControl.mode(service)
     local overrides = Config.rotateModeByService
     local mode = service ~= nil and type(overrides) == 'table' and overrides[service] or nil
-    if not MODES[mode] then mode = Config.rotateMode end
-    if not MODES[mode] then mode = DEFAULT_MODE end
-    if mode == 'pointer' and Config.rotatePointerLock == false then return 'plain' end
+    if not MODES[mode] then
+        mode = Config.rotateMode
+    end
+    if not MODES[mode] then
+        mode = DEFAULT_MODE
+    end
+    if mode == 'pointer' and Config.rotatePointerLock == false then
+        return 'plain'
+    end
     return mode
 end
 
@@ -84,7 +88,9 @@ end
 ---@param fallback number
 local function number(name, fallback)
     local value = tonumber(Config[name])
-    if not value or value ~= value then return fallback end
+    if not value or value ~= value then
+        return fallback
+    end
     return value
 end
 
@@ -92,7 +98,9 @@ local function lookDelta()
     local value = GetDisabledControlNormal(0, LOOK_LR)
     -- The control lock leaves LOOK_LR enabled, and a disabled read can report 0
     -- for an enabled control; take whichever one saw the mouse move.
-    if value == 0 then value = GetControlNormal(0, LOOK_LR) end
+    if value == 0 then
+        value = GetControlNormal(0, LOOK_LR)
+    end
     return value
 end
 
@@ -100,14 +108,18 @@ end
 -- and as either a pressed flag or a non-zero normal; accept all of them.
 local function buttonHeld(control)
     for group = 0, 2 do
-        if IsDisabledControlPressed(group, control) or IsControlPressed(group, control) then return true end
+        if IsDisabledControlPressed(group, control) or IsControlPressed(group, control) then
+            return true
+        end
     end
     return GetDisabledControlNormal(0, control) > 0.5 or GetControlNormal(0, control) > 0.5
 end
 
 local function cancelPressed()
     for _, control in ipairs(CANCEL_CONTROLS) do
-        if IsDisabledControlJustPressed(0, control) or IsControlJustPressed(0, control) then return true end
+        if IsDisabledControlJustPressed(0, control) or IsControlJustPressed(0, control) then
+            return true
+        end
     end
     return false
 end
@@ -119,9 +131,13 @@ end
 ---@return boolean wasActive
 function RotateControl.stop(reason)
     local drag = active
-    if not drag then return false end
+    if not drag then
+        return false
+    end
     active = nil
-    if Camera and Camera.rotateEnd then Camera.rotateEnd() end
+    if Camera and Camera.rotateEnd then
+        Camera.rotateEnd()
+    end
     if drag.mode == 'capture' then
         -- NUI focus never changed; only the cursor goes back where the drag began.
         if reason ~= 'close' then
@@ -131,7 +147,9 @@ function RotateControl.stop(reason)
             -- the cursor in the middle of the screen; put it back once more next frame.
             CreateThread(function()
                 Wait(0)
-                if not active then SetCursorLocation(drag.x, drag.y) end
+                if not active then
+                    SetCursorLocation(drag.x, drag.y)
+                end
             end)
         end
         return true
@@ -165,9 +183,13 @@ function RotateControl.captureStep(drag, x, y, width, height)
             dx = x - cx
             drag.pulling = false
         else
-            if drag.lastX then dx = x - drag.lastX end
+            if drag.lastX then
+                dx = x - drag.lastX
+            end
             drag.pullFrames = drag.pullFrames + 1
-            if drag.pullFrames > CAPTURE_RETRY_FRAMES then drag.pulling = false end
+            if drag.pullFrames > CAPTURE_RETRY_FRAMES then
+                drag.pulling = false
+            end
         end
     elseif drag.lastX then
         dx = x - drag.lastX
@@ -181,7 +203,8 @@ function RotateControl.captureStep(drag, x, y, width, height)
 end
 
 local function captureAvailable()
-    return type(GetNuiCursorPosition) == 'function' and type(SetCursorLocation) == 'function'
+    return type(GetNuiCursorPosition) == 'function'
+        and type(SetCursorLocation) == 'function'
         and type(GetActiveScreenResolution) == 'function'
 end
 
@@ -218,14 +241,22 @@ end
 ---@return boolean
 function RotateControl.start(button, x, y, service)
     local mode = RotateControl.mode(service)
-    if active or (mode ~= 'controls' and mode ~= 'capture') then return false end
+    if active or (mode ~= 'controls' and mode ~= 'capture') then
+        return false
+    end
     local control = BUTTON_CONTROL[tonumber(button) or 0]
-    if not control then return false end
-    if control == 25 and Config.rotateRightButton == false then return false end
+    if not control then
+        return false
+    end
+    if control == 25 and Config.rotateRightButton == false then
+        return false
+    end
 
     x, y = tonumber(x) or 0.5, tonumber(y) or 0.5
     if mode == 'capture' then
-        if not captureAvailable() then return false end
+        if not captureAvailable() then
+            return false
+        end
         local drag = {
             mode = 'capture',
             startedAt = GetGameTimer(),
@@ -258,7 +289,9 @@ function RotateControl.start(button, x, y, service)
         while active == drag do
             local now = GetGameTimer()
             local delta = lookDelta()
-            if delta ~= 0 then drag.movedAt = now end
+            if delta ~= 0 then
+                drag.movedAt = now
+            end
             if delta ~= 0 and Camera then
                 -- Same direction as the cursor drag: moving right turns the view clockwise.
                 local direction = Config.rotateInvert == true and -1.0 or 1.0
@@ -270,8 +303,10 @@ function RotateControl.start(button, x, y, service)
             elseif drag.seen then
                 RotateControl.stop('released')
                 break
-            elseif now - drag.startedAt > PRESS_GRACE_MS
-                and now - (drag.movedAt or drag.startedAt) > number('rotateControlsIdleSeconds', 0.4) * 1000.0 then
+            elseif
+                now - drag.startedAt > PRESS_GRACE_MS
+                and now - (drag.movedAt or drag.startedAt) > number('rotateControlsIdleSeconds', 0.4) * 1000.0
+            then
                 -- The game never reported the button (it was pressed before NUI handed
                 -- the mouse over). While the mouse keeps moving the drag is assumed to
                 -- be held, so it no longer dies after the first fraction of a second.
@@ -300,9 +335,13 @@ local lastRecenter = -RECENTER_MIN_INTERVAL_MS
 ---@return boolean moved
 function RotateControl.recenter(service)
     local mode = RotateControl.mode(service)
-    if mode ~= 'recenter' and mode ~= 'pointer' and mode ~= 'capture' then return false end
+    if mode ~= 'recenter' and mode ~= 'pointer' and mode ~= 'capture' then
+        return false
+    end
     local now = GetGameTimer()
-    if now - lastRecenter < RECENTER_MIN_INTERVAL_MS then return false end
+    if now - lastRecenter < RECENTER_MIN_INTERVAL_MS then
+        return false
+    end
     lastRecenter = now
     SetCursorLocation(0.5, 0.5)
     return true
