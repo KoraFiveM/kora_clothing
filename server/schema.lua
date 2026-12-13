@@ -6,7 +6,12 @@ KoraClothingSchema = {
             { name = 'citizenid', type = 'varchar(50)' },
             { name = 'model', type = 'varchar(64)' },
             { name = 'skin', type = 'longtext' },
-            { name = 'updated_at', type = 'timestamp', default = { raw = 'CURRENT_TIMESTAMP' }, on_update = 'CURRENT_TIMESTAMP' },
+            {
+                name = 'updated_at',
+                type = 'timestamp',
+                default = { raw = 'CURRENT_TIMESTAMP' },
+                on_update = 'CURRENT_TIMESTAMP',
+            },
         },
         primary = { 'citizenid' },
     },
