@@ -1671,78 +1671,57 @@ Config.quickToggle = {
             return { { id = 3, d = 15, t = 0 }, { id = 8, d = 15, t = 0 }, { id = 11, d = 15, t = 0 } }
         end
         local parts = {
-            part(
-                {
-                    id = 'vest',
-                    label = 'Vest',
-                    aliases = { 'kevlar', 'armor', 'armour' },
-                    male = { { id = 9, d = 0, t = 0 } },
-                    female = { { id = 9, d = 0, t = 0 } },
-                },
-                body
-            ),
-            part(
-                {
-                    id = 'shirt',
-                    label = 'Shirt',
-                    aliases = { 'top', 'jacket', 'torso' },
-                    male = shirtSet(),
-                    female = shirtSet(),
-                },
-                body
-            ),
-            part(
-                {
-                    id = 'pants',
-                    label = 'Pants',
-                    aliases = { 'legs', 'trousers' },
-                    male = { { id = 4, d = 21, t = 0 } },
-                    female = { { id = 4, d = 15, t = 0 } },
-                },
-                body
-            ),
-            part(
-                {
-                    id = 'shoes',
-                    label = 'Shoes',
-                    aliases = { 'feet', 'boots' },
-                    male = { { id = 6, d = 34, t = 0 } },
-                    female = { { id = 6, d = 35, t = 0 } },
-                },
-                body
-            ),
+            part({
+                id = 'vest',
+                label = 'Vest',
+                aliases = { 'kevlar', 'armor', 'armour' },
+                male = { { id = 9, d = 0, t = 0 } },
+                female = { { id = 9, d = 0, t = 0 } },
+            }, body),
+            part({
+                id = 'shirt',
+                label = 'Shirt',
+                aliases = { 'top', 'jacket', 'torso' },
+                male = shirtSet(),
+                female = shirtSet(),
+            }, body),
+            part({
+                id = 'pants',
+                label = 'Pants',
+                aliases = { 'legs', 'trousers' },
+                male = { { id = 4, d = 21, t = 0 } },
+                female = { { id = 4, d = 15, t = 0 } },
+            }, body),
+            part({
+                id = 'shoes',
+                label = 'Shoes',
+                aliases = { 'feet', 'boots' },
+                male = { { id = 6, d = 34, t = 0 } },
+                female = { { id = 6, d = 35, t = 0 } },
+            }, body),
             part({ id = 'hat', label = 'Hat', aliases = { 'helmet', 'cap' }, props = { 0 } }, head),
-            part(
-                {
-                    id = 'mask',
-                    label = 'Mask',
-                    male = { { id = 1, d = 0, t = 0 } },
-                    female = { { id = 1, d = 0, t = 0 } },
-                },
-                head
-            ),
+            part({
+                id = 'mask',
+                label = 'Mask',
+                male = { { id = 1, d = 0, t = 0 } },
+                female = { { id = 1, d = 0, t = 0 } },
+            }, head),
             part({ id = 'visor', label = 'Visor', visor = true, props = { 0 } }, head),
             part({ id = 'glasses', label = 'Glasses', aliases = { 'glass', 'shades' }, props = { 1 } }, head),
-            part(
-                {
-                    id = 'bag',
-                    label = 'Bag',
-                    aliases = { 'backpack' },
-                    male = { { id = 5, d = 0, t = 0 } },
-                    female = { { id = 5, d = 0, t = 0 } },
-                },
-                body
-            ),
-            part(
-                {
-                    id = 'chain',
-                    label = 'Neck item',
-                    aliases = { 'neck', 'necklace', 'tie' },
-                    male = { { id = 7, d = 0, t = 0 } },
-                    female = { { id = 7, d = 0, t = 0 } },
-                },
-                head
-            ),
+            part({
+                id = 'bag',
+                label = 'Bag',
+                aliases = { 'backpack' },
+                male = { { id = 5, d = 0, t = 0 } },
+                female = { { id = 5, d = 0, t = 0 } },
+            }, body),
+            part({
+                id = 'chain',
+                label = 'Neck item',
+                aliases = { 'neck', 'necklace', 'tie' },
+                male = { { id = 7, d = 0, t = 0 } },
+                female = { { id = 7, d = 0, t = 0 } },
+            }, head),
             part({ id = 'ears', label = 'Earrings', aliases = { 'earrings', 'ear' }, props = { 2 } }, head),
             part({ id = 'watch', label = 'Watch', props = { 6 } }, body),
             part({ id = 'bracelet', label = 'Bracelet', props = { 7 } }, body),
