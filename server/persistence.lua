@@ -15,7 +15,11 @@ local function bootstrap()
     local sqlReady, readyErr = Kora.sql.ready(60000)
     if not sqlReady then
         state.lastError = readyErr or 'kora_sql did not become ready'
-        Kora.logging.error('schema.sql_unavailable', 'kora_sql did not become ready', { error = tostring(state.lastError) })
+        Kora.logging.error(
+            'schema.sql_unavailable',
+            'kora_sql did not become ready',
+            { error = tostring(state.lastError) }
+        )
         return
     end
 
@@ -27,7 +31,11 @@ local function bootstrap()
     end
     for _, report in ipairs(reports or {}) do
         for _, warning in ipairs(report.warnings or {}) do
-            Kora.logging.warn('schema.warning', 'Schema reported a warning', { table = tostring(report.table), warning = tostring(warning) })
+            Kora.logging.warn(
+                'schema.warning',
+                'Schema reported a warning',
+                { table = tostring(report.table), warning = tostring(warning) }
+            )
         end
     end
 

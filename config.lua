@@ -14,7 +14,9 @@ local config = Kora and Kora.config
 -- loaded, otherwise the plain default. Avoid `config.boolean(...) or true`: with
 -- the module missing it turns a default edited to false back into true.
 local function boolean(default, options)
-    if config then return config.boolean(default, options) end
+    if config then
+        return config.boolean(default, options)
+    end
     return default
 end
 
@@ -229,26 +231,26 @@ Config.loginColourReapply = {
 Config.starterOutfit = {
     enabled = boolean(true, {
         label = 'New characters start in a starter outfit',
-        description = 'On (default): a newly created character is reset to the starter outfit below before spawning and before the character creation menu opens, so it never inherits the previous character\'s clothes. Off: the ped keeps whatever it was wearing.',
+        description = "On (default): a newly created character is reset to the starter outfit below before spawning and before the character creation menu opens, so it never inherits the previous character's clothes. Off: the ped keeps whatever it was wearing.",
         live = true,
     }),
     male = {
         components = {
-            [3]  = { d = 0,  t = 0 }, -- torso
-            [4]  = { d = 0,  t = 0 }, -- legs
-            [6]  = { d = 1,  t = 0 }, -- shoes
-            [8]  = { d = 15, t = 0 }, -- undershirt: none
-            [11] = { d = 0,  t = 0 }, -- top: plain t-shirt
+            [3] = { d = 0, t = 0 }, -- torso
+            [4] = { d = 0, t = 0 }, -- legs
+            [6] = { d = 1, t = 0 }, -- shoes
+            [8] = { d = 15, t = 0 }, -- undershirt: none
+            [11] = { d = 0, t = 0 }, -- top: plain t-shirt
         },
         props = {},
     },
     female = {
         components = {
-            [3]  = { d = 0,  t = 0 },
-            [4]  = { d = 0,  t = 0 },
-            [6]  = { d = 1,  t = 0 },
-            [8]  = { d = 15, t = 0 },
-            [11] = { d = 0,  t = 0 },
+            [3] = { d = 0, t = 0 },
+            [4] = { d = 0, t = 0 },
+            [6] = { d = 1, t = 0 },
+            [8] = { d = 15, t = 0 },
+            [11] = { d = 0, t = 0 },
         },
         props = {},
     },
@@ -291,12 +293,10 @@ Config.shopPedScopeRadius = 75.0
 
 -- Fixed service locations. Each entry creates a kora_target zone; `free` is
 -- resolved only by the server from this config, so callers cannot forge it.
---
 -- `coords` is the interaction/blip point (heading in `.w`, used for the clerk
 -- when Config.shopPeds is on). `zone` is the target geometry: either a
 -- `{ points, thickness }` / `{ points, minZ, maxZ }` polygon, or a
 -- `{ size, rotation }` box centred on `coords`.
---
 -- Clothing stores are POLYGONS covering the walkable shop interior, not a
 -- counter box: the player browses the whole floor, so anywhere inside the
 -- store should open the shop rather than one 2m spot by the till. Polys are
@@ -307,14 +307,15 @@ Config.shopPedScopeRadius = 75.0
 -- the floor the points were traced on. Barber and tattoo zones are kept tight
 -- around their chair, but remain polygons so every service location uses the
 -- same target-zone primitive.
---
 -- A named category groups every branch of a service beneath one pause-map
 -- legend heading. Clothing shops also supply their storefront name separately,
 -- while generic Tattoo and Grooming services need no duplicate name. The
 -- shop's own `label` below remains the target prompt.
 Config.shops = {
     {
-        service = 'clothing', free = false, label = 'Suburban',
+        service = 'clothing',
+        free = false,
+        label = 'Suburban',
         ped = 'a_f_y_business_02',
         coords = vector4(127.02, -223.29, 53.56, 70.0),
         points = { register = vector4(125.35, -223.62, 54.56, 248.79), racks = vector4(121.63, -224.23, 54.56, 152.18) },
@@ -339,50 +340,122 @@ Config.shops = {
             },
             thickness = 4.00,
         },
-        blip = { enabled = true, sprite = 73, color = 3, scale = 0.8, shortRange = true, category = 'Clothing', name = 'Suburban' },
+        blip = {
+            enabled = true,
+            sprite = 73,
+            color = 3,
+            scale = 0.8,
+            shortRange = true,
+            category = 'Clothing',
+            name = 'Suburban',
+        },
     },
     {
-        service = 'clothing', free = false, label = 'Suburban',
+        service = 'clothing',
+        free = false,
+        label = 'Suburban',
         ped = 'a_f_y_business_04',
         coords = vector4(72.32, -1399.2, 28.38, 0.0),
         points = { register = vector4(75.80, -1392.88, 29.38, 90.89), racks = vector4(78.76, -1397.40, 29.38, 267.65) },
         zone = { size = vector3(2.2, 1.8, 2.2), rotation = 0.0 },
-        blip = { enabled = true, sprite = 73, color = 3, scale = 0.8, shortRange = true, category = 'Clothing', name = 'Suburban' },
+        blip = {
+            enabled = true,
+            sprite = 73,
+            color = 3,
+            scale = 0.8,
+            shortRange = true,
+            category = 'Clothing',
+            name = 'Suburban',
+        },
     },
     {
-        service = 'clothing', free = false, label = 'Ponsonbys',
+        service = 'clothing',
+        free = false,
+        label = 'Ponsonbys',
         ped = 'a_m_y_business_03',
         coords = vector4(-708.61, -152.85, 36.42, 30.0),
-        points = { register = vector4(-710.34, -152.69, 37.42, 298.30), racks = vector4(-708.64, -160.39, 37.42, 209.55) },
+        points = {
+            register = vector4(-710.34, -152.69, 37.42, 298.30),
+            racks = vector4(-708.64, -160.39, 37.42, 209.55),
+        },
         zone = { size = vector3(2.2, 1.8, 2.2), rotation = 30.0 },
-        blip = { enabled = true, sprite = 73, color = 27, scale = 0.8, shortRange = true, category = 'Clothing', name = 'Ponsonbys' },
+        blip = {
+            enabled = true,
+            sprite = 73,
+            color = 27,
+            scale = 0.8,
+            shortRange = true,
+            category = 'Clothing',
+            name = 'Ponsonbys',
+        },
     },
     {
-        service = 'clothing', free = false, label = 'Ponsonbys',
+        service = 'clothing',
+        free = false,
+        label = 'Ponsonbys',
         ped = 'a_f_y_business_01',
         coords = vector4(-167.79, -299.05, 38.73, 250.0),
-        points = { register = vector4(-163.47, -303.67, 39.73, 70.19), racks = vector4(-158.79, -296.45, 39.73, 341.35) },
+        points = {
+            register = vector4(-163.47, -303.67, 39.73, 70.19),
+            racks = vector4(-158.79, -296.45, 39.73, 341.35),
+        },
         zone = { size = vector3(2.2, 1.8, 2.2), rotation = 250.0 },
-        blip = { enabled = true, sprite = 73, color = 27, scale = 0.8, shortRange = true, category = 'Clothing', name = 'Ponsonbys' },
+        blip = {
+            enabled = true,
+            sprite = 73,
+            color = 27,
+            scale = 0.8,
+            shortRange = true,
+            category = 'Clothing',
+            name = 'Ponsonbys',
+        },
     },
     {
-        service = 'clothing', free = false, label = 'Binco',
+        service = 'clothing',
+        free = false,
+        label = 'Binco',
         ped = 'a_m_y_business_02',
         coords = vector4(-1193.44, -772.12, 16.32, 130.0),
-        points = { register = vector4(-1192.75, -768.44, 17.32, 36.34), racks = vector4(-1189.30, -769.79, 17.33, 245.16) },
+        points = {
+            register = vector4(-1192.75, -768.44, 17.32, 36.34),
+            racks = vector4(-1189.30, -769.79, 17.33, 245.16),
+        },
         zone = { size = vector3(2.2, 1.8, 2.2), rotation = 130.0 },
-        blip = { enabled = true, sprite = 73, color = 5, scale = 0.8, shortRange = true, category = 'Clothing', name = 'Binco' },
+        blip = {
+            enabled = true,
+            sprite = 73,
+            color = 5,
+            scale = 0.8,
+            shortRange = true,
+            category = 'Clothing',
+            name = 'Binco',
+        },
     },
     {
-        service = 'clothing', free = false, label = 'Binco',
+        service = 'clothing',
+        free = false,
+        label = 'Binco',
         ped = 'a_f_y_hipster_02',
         coords = vector4(-827.86, -1073.75, 9.33, 130.0),
-        points = { register = vector4(-822.16, -1073.86, 11.33, 29.02), racks = vector4(-824.60, -1078.85, 11.33, 207.89) },
+        points = {
+            register = vector4(-822.16, -1073.86, 11.33, 29.02),
+            racks = vector4(-824.60, -1078.85, 11.33, 207.89),
+        },
         zone = { size = vector3(2.2, 1.8, 2.2), rotation = 130.0 },
-        blip = { enabled = true, sprite = 73, color = 5, scale = 0.8, shortRange = true, category = 'Clothing', name = 'Binco' },
+        blip = {
+            enabled = true,
+            sprite = 73,
+            color = 5,
+            scale = 0.8,
+            shortRange = true,
+            category = 'Clothing',
+            name = 'Binco',
+        },
     },
     {
-        service = 'tattoo', free = false, label = 'Tattoo Artist',
+        service = 'tattoo',
+        free = false,
+        label = 'Tattoo Artist',
         ped = 'u_m_y_tattoo_01',
         coords = vector4(1321.61, -1653.76, 52.28, 354.98),
         zone = {
@@ -392,12 +465,15 @@ Config.shops = {
                 vector3(1320.53, -1654.67, 52.28),
                 vector3(1322.52, -1654.84, 52.28),
             },
-            minZ = 51.18, maxZ = 53.38,
+            minZ = 51.18,
+            maxZ = 53.38,
         },
         blip = { enabled = true, sprite = 75, color = 1, scale = 0.8, shortRange = true, category = 'Tattoo' },
     },
     {
-        service = 'tattoo', free = false, label = 'Tattoo Artist',
+        service = 'tattoo',
+        free = false,
+        label = 'Tattoo Artist',
         ped = 'u_m_y_tattoo_01',
         coords = vector4(324.22, 180.12, 103.59, 102.14),
         zone = {
@@ -407,12 +483,15 @@ Config.shops = {
                 vector3(325.41, 179.35, 103.59),
                 vector3(324.99, 181.31, 103.59),
             },
-            minZ = 102.49, maxZ = 104.69,
+            minZ = 102.49,
+            maxZ = 104.69,
         },
         blip = { enabled = true, sprite = 75, color = 1, scale = 0.8, shortRange = true, category = 'Tattoo' },
     },
     {
-        service = 'tattoo', free = false, label = 'Tattoo Artist',
+        service = 'tattoo',
+        free = false,
+        label = 'Tattoo Artist',
         ped = 'u_m_y_tattoo_01',
         coords = vector4(1865.25, 3747.23, 33.03, 45.15),
         zone = {
@@ -422,12 +501,15 @@ Config.shops = {
                 vector3(1865.25, 3745.82, 33.03),
                 vector3(1866.66, 3747.23, 33.03),
             },
-            minZ = 31.93, maxZ = 34.13,
+            minZ = 31.93,
+            maxZ = 34.13,
         },
         blip = { enabled = true, sprite = 75, color = 1, scale = 0.8, shortRange = true, category = 'Tattoo' },
     },
     {
-        service = 'tattoo', free = false, label = 'Tattoo Artist',
+        service = 'tattoo',
+        free = false,
+        label = 'Tattoo Artist',
         ped = 'u_m_y_tattoo_01',
         coords = vector4(-295.18, 6200.49, 31.49, 256.39),
         zone = {
@@ -437,12 +519,15 @@ Config.shops = {
                 vector3(-295.92, 6201.70, 31.49),
                 vector3(-296.39, 6199.75, 31.49),
             },
-            minZ = 30.39, maxZ = 32.59,
+            minZ = 30.39,
+            maxZ = 32.59,
         },
         blip = { enabled = true, sprite = 75, color = 1, scale = 0.8, shortRange = true, category = 'Tattoo' },
     },
     {
-        service = 'tattoo', free = false, label = 'Tattoo Artist',
+        service = 'tattoo',
+        free = false,
+        label = 'Tattoo Artist',
         ped = 'u_m_y_tattoo_01',
         coords = vector4(-3169.57, 1077.46, 20.83, 200.35),
         zone = {
@@ -452,12 +537,15 @@ Config.shops = {
                 vector3(-3168.98, 1078.75, 20.83),
                 vector3(-3170.86, 1078.05, 20.83),
             },
-            minZ = 19.73, maxZ = 21.93,
+            minZ = 19.73,
+            maxZ = 21.93,
         },
         blip = { enabled = true, sprite = 75, color = 1, scale = 0.8, shortRange = true, category = 'Tattoo' },
     },
     {
-        service = 'tattoo', free = false, label = 'Tattoo Artist',
+        service = 'tattoo',
+        free = false,
+        label = 'Tattoo Artist',
         ped = 'u_m_y_tattoo_01',
         coords = vector4(-1155.34, -1426.97, 4.95, 337.35),
         zone = {
@@ -467,12 +555,15 @@ Config.shops = {
                 vector3(-1156.65, -1427.51, 4.95),
                 vector3(-1154.80, -1428.28, 4.95),
             },
-            minZ = 3.85, maxZ = 6.05,
+            minZ = 3.85,
+            maxZ = 6.05,
         },
         blip = { enabled = true, sprite = 75, color = 1, scale = 0.8, shortRange = true, category = 'Tattoo' },
     },
     {
-        service = 'barber', free = false, label = 'Barber',
+        service = 'barber',
+        free = false,
+        label = 'Barber',
         ped = 's_m_m_hairdress_01',
         coords = vector4(-814.3, -183.8, 36.57, 120.0),
         zone = {
@@ -482,12 +573,15 @@ Config.shops = {
                 vector3(-812.93, -184.17, 36.57),
                 vector3(-813.93, -182.43, 36.57),
             },
-            minZ = 35.47, maxZ = 37.67,
+            minZ = 35.47,
+            maxZ = 37.67,
         },
         blip = { enabled = true, sprite = 71, color = 0, scale = 0.8, shortRange = true, category = 'Grooming' },
     },
     {
-        service = 'barber', free = false, label = 'Barber',
+        service = 'barber',
+        free = false,
+        label = 'Barber',
         ped = 's_m_m_hairdress_01',
         coords = vector4(1211.0, -470.9, 65.21, 75.0),
         zone = {
@@ -497,19 +591,24 @@ Config.shops = {
                 vector3(1211.71, -472.12, 65.21),
                 vector3(1212.22, -470.19, 65.21),
             },
-            minZ = 64.11, maxZ = 66.31,
+            minZ = 64.11,
+            maxZ = 66.31,
         },
         blip = { enabled = true, sprite = 71, color = 0, scale = 0.8, shortRange = true, category = 'Grooming' },
     },
     {
-        service = 'hairdresser', free = false, label = 'Hairdresser',
+        service = 'hairdresser',
+        free = false,
+        label = 'Hairdresser',
         ped = 's_f_m_fembarber',
         coords = vector4(136.8, -1708.4, 28.29, 50.0),
         zone = { size = vector3(2.0, 1.6, 2.2), rotation = 50.0 },
         blip = { enabled = true, sprite = 71, color = 0, scale = 0.8, shortRange = true, category = 'Grooming' },
     },
     {
-        service = 'hairdresser', free = false, label = 'Hairdresser',
+        service = 'hairdresser',
+        free = false,
+        label = 'Hairdresser',
         ped = 's_f_m_fembarber',
         coords = vector4(-1282.6, -1116.8, 5.99, 90.0),
         zone = { size = vector3(2.0, 1.6, 2.2), rotation = 90.0 },
@@ -528,22 +627,145 @@ Config.shopZoneDefault = { size = vector3(2.0, 1.6, 2.2) }
 -- base-game content. Entries missing one model's overlay do not appear
 -- for that model. The shape intentionally scales to the full base-game list.
 Config.tattoos = {
-    { id = 'airraces_turbulence', label = 'Turbulence', group = 'Torso', collection = 'mpairraces_overlays', male = 'MP_Airraces_Tattoo_000_M', female = 'MP_Airraces_Tattoo_000_F', price = 125 },
-    { id = 'airraces_pilot_skull', label = 'Pilot Skull', group = 'Torso', collection = 'mpairraces_overlays', male = 'MP_Airraces_Tattoo_001_M', female = 'MP_Airraces_Tattoo_001_F', price = 125 },
-    { id = 'airraces_winged_bombshell', label = 'Winged Bombshell', group = 'Torso', collection = 'mpairraces_overlays', male = 'MP_Airraces_Tattoo_002_M', female = 'MP_Airraces_Tattoo_002_F', price = 125 },
-    { id = 'beach_ship_arms', label = 'Ship Arms', group = 'Arms', collection = 'mpbeach_overlays', male = 'MP_Bea_M_Back_000', price = 110 },
-    { id = 'beach_tribal_hammerhead', label = 'Tribal Hammerhead', group = 'Torso', collection = 'mpbeach_overlays', male = 'MP_Bea_M_Chest_000', price = 110 },
-    { id = 'beach_tribal_shark', label = 'Tribal Shark', group = 'Torso', collection = 'mpbeach_overlays', male = 'MP_Bea_M_Chest_001', price = 110 },
-    { id = 'beach_dolphin', label = 'Dolphin', group = 'Legs', collection = 'mpbeach_overlays', female = 'MP_Bea_F_Leg_000', price = 110 },
-    { id = 'beach_seashell', label = 'Seashell', group = 'Torso', collection = 'mpbeach_overlays', female = 'MP_Bea_F_Back_000', price = 110 },
-    { id = 'business_moneybag', label = 'Money Bag', group = 'Arms', collection = 'mpbusiness_overlays', male = 'MP_Buis_M_Arml_000', female = 'MP_Buis_F_Arml_000', price = 140 },
-    { id = 'business_diamond', label = 'Diamond', group = 'Arms', collection = 'mpbusiness_overlays', male = 'MP_Buis_M_Arm_000', female = 'MP_Buis_F_Arm_000', price = 140 },
-    { id = 'business_luxury', label = 'Luxury', group = 'Torso', collection = 'mpbusiness_overlays', male = 'MP_Buis_M_Chest_000', female = 'MP_Buis_F_Chest_000', price = 140 },
-    { id = 'hipster_anchor', label = 'Anchor', group = 'Arms', collection = 'mphipster_overlays', male = 'FM_Hip_M_Tat_000', female = 'FM_Hip_F_Tat_000', price = 130 },
-    { id = 'hipster_geometric', label = 'Geometric', group = 'Arms', collection = 'mphipster_overlays', male = 'FM_Hip_M_Tat_004', female = 'FM_Hip_F_Tat_004', price = 130 },
-    { id = 'hipster_rose', label = 'Rose', group = 'Torso', collection = 'mphipster_overlays', male = 'FM_Hip_M_Tat_013', female = 'FM_Hip_F_Tat_013', price = 130 },
-    { id = 'importexport_skull', label = 'Skull', group = 'Head', collection = 'mpimportexport_overlays', male = 'MP_MP_ImportExport_Tat_000_M', female = 'MP_MP_ImportExport_Tat_000_F', price = 150 },
-    { id = 'importexport_wings', label = 'Wings', group = 'Back', collection = 'mpimportexport_overlays', male = 'MP_MP_ImportExport_Tat_001_M', female = 'MP_MP_ImportExport_Tat_001_F', price = 150 },
+    {
+        id = 'airraces_turbulence',
+        label = 'Turbulence',
+        group = 'Torso',
+        collection = 'mpairraces_overlays',
+        male = 'MP_Airraces_Tattoo_000_M',
+        female = 'MP_Airraces_Tattoo_000_F',
+        price = 125,
+    },
+    {
+        id = 'airraces_pilot_skull',
+        label = 'Pilot Skull',
+        group = 'Torso',
+        collection = 'mpairraces_overlays',
+        male = 'MP_Airraces_Tattoo_001_M',
+        female = 'MP_Airraces_Tattoo_001_F',
+        price = 125,
+    },
+    {
+        id = 'airraces_winged_bombshell',
+        label = 'Winged Bombshell',
+        group = 'Torso',
+        collection = 'mpairraces_overlays',
+        male = 'MP_Airraces_Tattoo_002_M',
+        female = 'MP_Airraces_Tattoo_002_F',
+        price = 125,
+    },
+    {
+        id = 'beach_ship_arms',
+        label = 'Ship Arms',
+        group = 'Arms',
+        collection = 'mpbeach_overlays',
+        male = 'MP_Bea_M_Back_000',
+        price = 110,
+    },
+    {
+        id = 'beach_tribal_hammerhead',
+        label = 'Tribal Hammerhead',
+        group = 'Torso',
+        collection = 'mpbeach_overlays',
+        male = 'MP_Bea_M_Chest_000',
+        price = 110,
+    },
+    {
+        id = 'beach_tribal_shark',
+        label = 'Tribal Shark',
+        group = 'Torso',
+        collection = 'mpbeach_overlays',
+        male = 'MP_Bea_M_Chest_001',
+        price = 110,
+    },
+    {
+        id = 'beach_dolphin',
+        label = 'Dolphin',
+        group = 'Legs',
+        collection = 'mpbeach_overlays',
+        female = 'MP_Bea_F_Leg_000',
+        price = 110,
+    },
+    {
+        id = 'beach_seashell',
+        label = 'Seashell',
+        group = 'Torso',
+        collection = 'mpbeach_overlays',
+        female = 'MP_Bea_F_Back_000',
+        price = 110,
+    },
+    {
+        id = 'business_moneybag',
+        label = 'Money Bag',
+        group = 'Arms',
+        collection = 'mpbusiness_overlays',
+        male = 'MP_Buis_M_Arml_000',
+        female = 'MP_Buis_F_Arml_000',
+        price = 140,
+    },
+    {
+        id = 'business_diamond',
+        label = 'Diamond',
+        group = 'Arms',
+        collection = 'mpbusiness_overlays',
+        male = 'MP_Buis_M_Arm_000',
+        female = 'MP_Buis_F_Arm_000',
+        price = 140,
+    },
+    {
+        id = 'business_luxury',
+        label = 'Luxury',
+        group = 'Torso',
+        collection = 'mpbusiness_overlays',
+        male = 'MP_Buis_M_Chest_000',
+        female = 'MP_Buis_F_Chest_000',
+        price = 140,
+    },
+    {
+        id = 'hipster_anchor',
+        label = 'Anchor',
+        group = 'Arms',
+        collection = 'mphipster_overlays',
+        male = 'FM_Hip_M_Tat_000',
+        female = 'FM_Hip_F_Tat_000',
+        price = 130,
+    },
+    {
+        id = 'hipster_geometric',
+        label = 'Geometric',
+        group = 'Arms',
+        collection = 'mphipster_overlays',
+        male = 'FM_Hip_M_Tat_004',
+        female = 'FM_Hip_F_Tat_004',
+        price = 130,
+    },
+    {
+        id = 'hipster_rose',
+        label = 'Rose',
+        group = 'Torso',
+        collection = 'mphipster_overlays',
+        male = 'FM_Hip_M_Tat_013',
+        female = 'FM_Hip_F_Tat_013',
+        price = 130,
+    },
+    {
+        id = 'importexport_skull',
+        label = 'Skull',
+        group = 'Head',
+        collection = 'mpimportexport_overlays',
+        male = 'MP_MP_ImportExport_Tat_000_M',
+        female = 'MP_MP_ImportExport_Tat_000_F',
+        price = 150,
+    },
+    {
+        id = 'importexport_wings',
+        label = 'Wings',
+        group = 'Back',
+        collection = 'mpimportexport_overlays',
+        male = 'MP_MP_ImportExport_Tat_001_M',
+        female = 'MP_MP_ImportExport_Tat_001_F',
+        price = 150,
+    },
 }
 
 -- Component variations applied for the duration of a tattoo session only
@@ -556,35 +778,32 @@ Config.tattoos = {
 -- runs happens to shift what looks best here.
 Config.tattooStrip = {
     male = {
-        [1]  = { d = 0,  t = 0 }, -- mask: none
-        [3]  = { d = 15, t = 0 }, -- torso: bare chest
-        [4]  = { d = 21, t = 0 }, -- legs: boxers
-        [8]  = { d = 15, t = 0 }, -- undershirt: none
+        [1] = { d = 0, t = 0 }, -- mask: none
+        [3] = { d = 15, t = 0 }, -- torso: bare chest
+        [4] = { d = 21, t = 0 }, -- legs: boxers
+        [8] = { d = 15, t = 0 }, -- undershirt: none
         [11] = { d = 15, t = 0 }, -- top / jacket: none (drawable 0 is a plain t-shirt)
     },
     female = {
-        [1]  = { d = 0,  t = 0 },
-        [3]  = { d = 14, t = 0 },
-        [4]  = { d = 15, t = 0 },
-        [8]  = { d = 15, t = 0 },
+        [1] = { d = 0, t = 0 },
+        [3] = { d = 14, t = 0 },
+        [4] = { d = 15, t = 0 },
+        [8] = { d = 15, t = 0 },
         [11] = { d = 15, t = 0 },
     },
 }
 
 -- Tattoo studio options.
---
 -- `undress` : the studio previews tattoos on bare skin. The buttons at the
 -- bottom of the menu let the player take clothing off and put it back while
 -- they look. It is a PREVIEW ONLY: the changes live on the local ped, are never
 -- sent to the server, never saved into the outfit and never charged, and the
 -- original clothing is put back exactly when the menu closes (confirm, cancel,
 -- Esc, death or a resource stop).
---
 -- `allowStacking`, `maxStack`, `stackPriceMultiplier` : a tattoo can be applied
 -- more than once to darken it. The skin keeps the same tattoo id repeated, one
 -- entry per instance. The server validates every instance, caps each tattoo at
 -- `maxStack` and prices each added instance itself.
---
 -- `peds`    : a tattoo artist standing in each tattoo shop. Targeting the artist
 -- ("Get tattooed") opens the studio; while the artist is there the shop's own
 -- zone (its sprite and "Open ..." prompt) is taken down, and it comes back
@@ -601,19 +820,25 @@ Config.tattoo = {
     }),
     -- Most instances of ONE tattoo on a player. Three is visibly darker without
     -- turning the body solid black; clamped to 1-10.
-    maxStack = config and config.integer(3, {
-        min = 1, max = 10,
-        label = 'Maximum tattoo stack',
-        description = 'Most times the same tattoo can be applied to one character. The server enforces it, so extra copies in a saved or submitted skin are dropped.',
-        live = true,
-    }) or 3,
+    maxStack = config
+            and config.integer(3, {
+                min = 1,
+                max = 10,
+                label = 'Maximum tattoo stack',
+                description = 'Most times the same tattoo can be applied to one character. The server enforces it, so extra copies in a saved or submitted skin are dropped.',
+                live = true,
+            })
+        or 3,
     -- 1.0 = every added instance costs the tattoo price, like a new tattoo.
-    stackPriceMultiplier = config and config.number(1.0, {
-        min = 0.0, max = 10.0,
-        label = 'Stacked tattoo price multiplier',
-        description = 'Multiplies the tattoo price for each extra copy of a tattoo beyond the first. 1.0 charges the full price again, 0.5 half price, 0 makes extra copies free. Existing copies are never charged again.',
-        live = true,
-    }) or 1.0,
+    stackPriceMultiplier = config
+            and config.number(1.0, {
+                min = 0.0,
+                max = 10.0,
+                label = 'Stacked tattoo price multiplier',
+                description = 'Multiplies the tattoo price for each extra copy of a tattoo beyond the first. 1.0 charges the full price again, 0.5 half price, 0 makes extra copies free. Existing copies are never charged again.',
+                live = true,
+            })
+        or 1.0,
     undress = {
         -- Off falls back to the old behaviour: the studio always strips to
         -- Config.tattooStrip on open and offers no buttons. Read each time the
@@ -639,11 +864,13 @@ Config.tattoo = {
         -- existed (top, legs and head cover off, shoes left on), so tattoos on
         -- the torso, arms and legs are visible straight away. Use {} to open
         -- fully dressed, or add 'shoes' to open fully bare.
-        autoUndressOnOpen = config and config.list({ 'top', 'legs', 'headwear' }, config.string('top'), {
-            label = 'Parts removed when the studio opens',
-            description = 'Part ids from the parts list that are taken off when the tattoo studio opens: top, legs, shoes, headwear. Leave the list empty to open fully dressed. Players can still toggle every part with the buttons.',
-            live = true,
-        }) or { 'top', 'legs', 'headwear' },
+        autoUndressOnOpen = config
+                and config.list({ 'top', 'legs', 'headwear' }, config.string('top'), {
+                    label = 'Parts removed when the studio opens',
+                    description = 'Part ids from the parts list that are taken off when the tattoo studio opens: top, legs, shoes, headwear. Leave the list empty to open fully dressed. Players can still toggle every part with the buttons.',
+                    live = true,
+                })
+            or { 'top', 'legs', 'headwear' },
         -- Each part is one button. `male` / `female` list the freemode
         -- components set to a bare drawable (id = GTA component id, d = drawable,
         -- t = texture) for that ped model; `props` lists the prop slots that are
@@ -657,36 +884,44 @@ Config.tattoo = {
             -- leave the part without its required `props` list, so slot lists are
             -- declared explicitly.
             local function slots(list)
-                if not config then return list end
+                if not config then
+                    return list
+                end
                 return config.list(list, config.integer(0, { min = 0 }))
             end
             local parts = {
                 {
-                    id = 'top', label = 'Top',
+                    id = 'top',
+                    label = 'Top',
                     male = { { id = 3, d = 15, t = 0 }, { id = 8, d = 15, t = 0 }, { id = 11, d = 15, t = 0 } },
                     female = { { id = 3, d = 15, t = 0 }, { id = 8, d = 15, t = 0 }, { id = 11, d = 15, t = 0 } },
                     props = slots({}),
                 },
                 {
-                    id = 'legs', label = 'Legs',
+                    id = 'legs',
+                    label = 'Legs',
                     male = { { id = 4, d = 21, t = 0 } },
                     female = { { id = 4, d = 15, t = 0 } },
                     props = slots({}),
                 },
                 {
-                    id = 'shoes', label = 'Shoes',
+                    id = 'shoes',
+                    label = 'Shoes',
                     male = { { id = 6, d = 34, t = 0 } },
                     female = { { id = 6, d = 35, t = 0 } },
                     props = slots({}),
                 },
                 {
-                    id = 'headwear', label = 'Hat, mask and glasses',
+                    id = 'headwear',
+                    label = 'Hat, mask and glasses',
                     male = { { id = 1, d = 0, t = 0 } },
                     female = { { id = 1, d = 0, t = 0 } },
                     props = slots({ 0, 1 }),
                 },
             }
-            if not config then return parts end
+            if not config then
+                return parts
+            end
             local component = config.object({
                 id = config.integer(0, { min = 0 }),
                 d = config.integer(0, { min = 0 }),
@@ -719,34 +954,44 @@ Config.tattoo = {
         }),
         -- Opacity (0 invisible .. 255 fully visible) of the artist while the
         -- studio menu is open. Local to the player in the studio.
-        alpha = config and config.integer(0, {
-            min = 0, max = 255,
-            label = 'Artist opacity in the studio',
-            description = 'How visible the tattoo artist ped is while you are in the studio menu: 0 is invisible, 255 is fully visible. Only you see the change.',
-            live = true,
-        }) or 0,
+        alpha = config
+                and config.integer(0, {
+                    min = 0,
+                    max = 255,
+                    label = 'Artist opacity in the studio',
+                    description = 'How visible the tattoo artist ped is while you are in the studio menu: 0 is invisible, 255 is fully visible. Only you see the change.',
+                    live = true,
+                })
+            or 0,
         -- Players within this many metres of the shop have the artist spawned;
         -- it is deleted again when they leave (a kora_lib zone, no polling).
-        scopeRadius = config and config.number(40.0, {
-            min = 5.0, max = 300.0,
-            label = 'Artist spawn distance',
-            description = 'Distance in metres at which the tattoo artist ped appears for you. It is removed again when you walk away.',
-            live = true,
-        }) or 40.0,
+        scopeRadius = config
+                and config.number(40.0, {
+                    min = 5.0,
+                    max = 300.0,
+                    label = 'Artist spawn distance',
+                    description = 'Distance in metres at which the tattoo artist ped appears for you. It is removed again when you walk away.',
+                    live = true,
+                })
+            or 40.0,
         -- Fallback model when a shop sets neither `tattooPed.model` nor `ped`.
-        model = config and config.string('u_m_y_tattoo_01', {
-            label = 'Default artist model',
-            description = 'Ped model used for the tattoo artist when a shop does not set its own. The default shops already name u_m_y_tattoo_01.',
-            live = true,
-        }) or 'u_m_y_tattoo_01',
+        model = config
+                and config.string('u_m_y_tattoo_01', {
+                    label = 'Default artist model',
+                    description = 'Ped model used for the tattoo artist when a shop does not set its own. The default shops already name u_m_y_tattoo_01.',
+                    live = true,
+                })
+            or 'u_m_y_tattoo_01',
         -- Ambient scenario the artist plays. nil or '' leaves the ped idle. Pick
         -- one without a hand prop (clipboard, phone, coffee): fading only
         -- reaches the ped, so a prop would stay floating in the studio view.
-        scenario = config and config.optional('WORLD_HUMAN_STAND_IMPATIENT', config.string('WORLD_HUMAN_STAND_IMPATIENT'), {
-            label = 'Artist scenario',
-            description = 'GTA scenario the artist plays while standing there. Default WORLD_HUMAN_STAND_IMPATIENT. Leave unset for a plain idle ped. Avoid scenarios with a hand prop (clipboard, phone): the prop is not faded with the artist in the studio.',
-            live = true,
-        }) or 'WORLD_HUMAN_STAND_IMPATIENT',
+        scenario = config
+                and config.optional('WORLD_HUMAN_STAND_IMPATIENT', config.string('WORLD_HUMAN_STAND_IMPATIENT'), {
+                    label = 'Artist scenario',
+                    description = 'GTA scenario the artist plays while standing there. Default WORLD_HUMAN_STAND_IMPATIENT. Leave unset for a plain idle ped. Avoid scenarios with a hand prop (clipboard, phone): the prop is not faded with the artist in the studio.',
+                    live = true,
+                })
+            or 'WORLD_HUMAN_STAND_IMPATIENT',
         -- Per shop, in Config.shops: `tattooPed = { model = '...', coords = vector4(...), scenario = '...' }`
         -- overrides the model (default: the shop's own `ped`), the position
         -- (default: the shop's `coords`) and the scenario; `tattooPed = false`
@@ -770,11 +1015,14 @@ Config.clothingShopPoints = boolean(true, {
     description = 'Opens clothing shops from a wide area around the register and the clothing racks instead of the small per-shop zone. Turn off to use each shop zone as before. Applies after the resource restarts.',
 })
 
-Config.clothingPointRadius = config and config.number(5.0, {
-    min = 1.0, max = 15.0,
-    label = 'Clothing shop point radius',
-    description = 'Radius in metres around each clothing shop register and rack point in which the shop can be opened. Only used while Clothing shop register/rack points is on. Applies after the resource restarts.',
-}) or 5.0
+Config.clothingPointRadius = config
+        and config.number(5.0, {
+            min = 1.0,
+            max = 15.0,
+            label = 'Clothing shop point radius',
+            description = 'Radius in metres around each clothing shop register and rack point in which the shop can be opened. Only used while Clothing shop register/rack points is on. Applies after the resource restarts.',
+        })
+    or 5.0
 
 -- Hides the minimap while any clothing menu (shop, barber, tattoo, creator,
 -- wardrobe) is open and restores it afterwards. Only used when kora_hud is not
@@ -801,22 +1049,26 @@ Config.genderLockedSalons = boolean(false, {
 -- shows "[E] Open <shop>" through kora_lib's TextUI while inside the shop zone
 -- and opens on E. Read when the resource starts. Default 'textui' since
 -- suggestion thread 1565520418167717949 (target zones were hard to find).
-Config.interactionMode = config and config.enum('textui', {
-    label = 'Shop interaction',
-    description = 'Chooses how players open a shop. Target Zone uses the kora_target prompt; Text Prompt shows an [E] Open message while standing inside the shop area. Changes apply after the resource restarts.',
-    options = {
-        { value = 'target', label = 'Target Zone' },
-        { value = 'textui', label = 'Text Prompt' },
-    },
-}) or 'textui'
+Config.interactionMode = config
+        and config.enum('textui', {
+            label = 'Shop interaction',
+            description = 'Chooses how players open a shop. Target Zone uses the kora_target prompt; Text Prompt shows an [E] Open message while standing inside the shop area. Changes apply after the resource restarts.',
+            options = {
+                { value = 'target', label = 'Target Zone' },
+                { value = 'textui', label = 'Text Prompt' },
+            },
+        })
+    or 'textui'
 
 -- Whether shop target zones draw their world icon. nil follows kora_target's
 -- own icon setting; true always draws it for shop zones; false never does.
 -- Read when the zones are registered at resource start.
-Config.showTargetHints = config and config.optional(nil, config.boolean(true), {
-    label = 'Show shop target icons',
-    description = "Forces the world icon on shop target zones on (set) or off. Leave unset to follow kora_target's own icon setting. Applies after the resource restarts.",
-}) or nil
+Config.showTargetHints = config
+        and config.optional(nil, config.boolean(true), {
+            label = 'Show shop target icons',
+            description = "Forces the world icon on shop target zones on (set) or off. Leave unset to follow kora_target's own icon setting. Applies after the resource restarts.",
+        })
+    or nil
 
 -- Captures the mouse while dragging to rotate the ped so the cursor cannot leave
 -- the screen. Read each time the menu opens; the NUI falls back to a plain drag
@@ -857,12 +1109,14 @@ Config.rotateDragGuard = boolean(true, {
 -- 'pointer' asks the browser for pointer lock, which FiveM refuses, so it falls
 -- back to recenter. 'controls' hides the cursor and reads the mouse as a game
 -- control (it toggles NUI focus). Read each time the menu opens.
-Config.rotateMode = config and config.enum('capture', {
-    options = { 'plain', 'capture', 'pointer', 'controls', 'recenter' },
-    label = 'Rotate drag mode',
-    description = "How rotating the character with the mouse is read. capture (default): the cursor is hidden and held at the centre while you drag, so it cannot leave the game window and rotation never stops at an edge. plain: the cursor is never moved, so it stays one steady icon for the whole drag, but it can leave the window and stops at the screen edge. pointer: browser pointer lock, which FiveM refuses, so it recentres near the edge instead. controls: the cursor is hidden and the game reads the mouse (switches NUI focus). recenter: the cursor is hidden and moved back to the centre near the edge. Every mode except plain hides the cursor while dragging.",
-    live = true,
-}) or 'capture'
+Config.rotateMode = config
+        and config.enum('capture', {
+            options = { 'plain', 'capture', 'pointer', 'controls', 'recenter' },
+            label = 'Rotate drag mode',
+            description = 'How rotating the character with the mouse is read. capture (default): the cursor is hidden and held at the centre while you drag, so it cannot leave the game window and rotation never stops at an edge. plain: the cursor is never moved, so it stays one steady icon for the whole drag, but it can leave the window and stops at the screen edge. pointer: browser pointer lock, which FiveM refuses, so it recentres near the edge instead. controls: the cursor is hidden and the game reads the mouse (switches NUI focus). recenter: the cursor is hidden and moved back to the centre near the edge. Every mode except plain hides the cursor while dragging.',
+            live = true,
+        })
+    or 'capture'
 
 -- Per-menu override of Config.rotateMode, keyed by the menu's service: clothing
 -- (clothing shops and wardrobes), barber and hairdresser (barber and hairdresser
@@ -877,11 +1131,15 @@ Config.rotateMode = config and config.enum('capture', {
 -- Read each time a menu opens.
 local ROTATE_MODES = { 'plain', 'capture', 'pointer', 'controls', 'recenter' }
 local function rotateModeFor(default, label, menu)
-    return config and config.optional(default, config.enum(default or 'plain', { options = ROTATE_MODES }), {
-        label = label,
-        description = ('Rotate drag mode used in %s, overriding Rotate drag mode. Leave unset to use Rotate drag mode. capture holds the hidden cursor at the screen centre while you drag, so it cannot leave the window; plain never moves the cursor, so it can.'):format(menu),
-        live = true,
-    }) or default
+    return config
+            and config.optional(default, config.enum(default or 'plain', { options = ROTATE_MODES }), {
+                label = label,
+                description = ('Rotate drag mode used in %s, overriding Rotate drag mode. Leave unset to use Rotate drag mode. capture holds the hidden cursor at the screen centre while you drag, so it cannot leave the window; plain never moves the cursor, so it can.'):format(
+                    menu
+                ),
+                live = true,
+            })
+        or default
 end
 Config.rotateModeByService = {
     clothing = rotateModeFor(nil, 'Rotate drag mode: clothing shops', 'clothing shops and wardrobes'),
@@ -916,12 +1174,15 @@ Config.rotateRestoreCursor = boolean(true, {
 
 -- Rotation speed for the plain, capture, pointer and recenter modes (controls mode
 -- has its own rotateControlsSensitivity). Multiplies the built-in 0.15 degrees per pixel.
-Config.rotateSensitivity = config and config.number(1.0, {
-    min = 0.1, max = 10.0,
-    label = 'Rotate sensitivity',
-    description = 'How fast the character turns per pixel of mouse movement while dragging to rotate (capture, pointer, recenter and plain modes). 1.0 is the default; raise it to turn faster, lower it for finer control.',
-    live = true,
-}) or 1.0
+Config.rotateSensitivity = config
+        and config.number(1.0, {
+            min = 0.1,
+            max = 10.0,
+            label = 'Rotate sensitivity',
+            description = 'How fast the character turns per pixel of mouse movement while dragging to rotate (capture, pointer, recenter and plain modes). 1.0 is the default; raise it to turn faster, lower it for finer control.',
+            live = true,
+        })
+    or 1.0
 
 -- Also lets the right mouse button rotate the character, in every rotateMode.
 Config.rotateRightButton = boolean(true, {
@@ -953,66 +1214,82 @@ Config.rotateHideCursor = boolean(true, {
 -- CSS `cursor: none`; FiveM's browser does not always act on `none` alone, so the
 -- arrow stayed visible (and showed every jump back to the drag start). 'none' uses
 -- CSS `cursor: none` only. Read each time a menu opens.
-Config.rotateHideMethod = config and config.enum('blank', {
-    label = 'How the cursor is hidden while rotating',
-    description = 'Blank swaps the cursor for a transparent one while you hold click to rotate the character, which hides it reliably in the game. None uses the browser\'s own hidden-cursor setting, which some game builds ignore. Only used while Hide cursor while rotating is on.',
-    options = {
-        { value = 'blank', label = 'Transparent cursor' },
-        { value = 'none', label = 'Browser none' },
-    },
-    live = true,
-}) or 'blank'
+Config.rotateHideMethod = config
+        and config.enum('blank', {
+            label = 'How the cursor is hidden while rotating',
+            description = "Blank swaps the cursor for a transparent one while you hold click to rotate the character, which hides it reliably in the game. None uses the browser's own hidden-cursor setting, which some game builds ignore. Only used while Hide cursor while rotating is on.",
+            options = {
+                { value = 'blank', label = 'Transparent cursor' },
+                { value = 'none', label = 'Browser none' },
+            },
+            live = true,
+        })
+    or 'blank'
 
 -- Cursor shown while a rotate drag is held (rotateMode = 'plain', and Config.rotateHideCursor off). 'grabbing' pins
 -- the closed-hand cursor for the whole drag (a full-screen overlay owns it, so
 -- nothing under the pointer can change it); 'hidden' hides it instead. Modes that
 -- move the cursor themselves always hide it, whatever this says.
-Config.rotateDragCursor = config and config.enum('grabbing', {
-    label = 'Cursor while rotating',
-    description = 'Which cursor is shown while you hold click to rotate the character (plain drag mode; the other modes always hide it). Grabbing keeps a closed-hand cursor for the whole drag; Hidden hides the cursor until you let go.',
-    options = {
-        { value = 'grabbing', label = 'Grabbing hand' },
-        { value = 'hidden', label = 'Hidden' },
-    },
-    live = true,
-}) or 'grabbing'
+Config.rotateDragCursor = config
+        and config.enum('grabbing', {
+            label = 'Cursor while rotating',
+            description = 'Which cursor is shown while you hold click to rotate the character (plain drag mode; the other modes always hide it). Grabbing keeps a closed-hand cursor for the whole drag; Hidden hides the cursor until you let go.',
+            options = {
+                { value = 'grabbing', label = 'Grabbing hand' },
+                { value = 'hidden', label = 'Hidden' },
+            },
+            live = true,
+        })
+    or 'grabbing'
 
 -- rotateMode = 'recenter' only. How close to a screen edge (fraction of the
 -- screen) the cursor must get before it is moved back to the centre.
-Config.rotateRecenterEdge = config and config.number(0.04, {
-    min = 0.01, max = 0.3,
-    label = 'Recentre distance from edge (recenter mode)',
-    description = 'In recenter mode the cursor is only moved back to the screen centre once it is this close to an edge (0.04 = 4% of the screen).',
-    live = true,
-}) or 0.04
+Config.rotateRecenterEdge = config
+        and config.number(0.04, {
+            min = 0.01,
+            max = 0.3,
+            label = 'Recentre distance from edge (recenter mode)',
+            description = 'In recenter mode the cursor is only moved back to the screen centre once it is this close to an edge (0.04 = 4% of the screen).',
+            live = true,
+        })
+    or 0.04
 
 -- rotateMode = 'controls' only. Degrees turned per unit of mouse movement as the
 -- game reports it (INPUT_LOOK_LR, -1..1 per frame). Raise it if turning feels slow.
-Config.rotateControlsSensitivity = config and config.number(8.0, {
-    min = 0.5, max = 60.0,
-    label = 'Rotate sensitivity (controls mode)',
-    description = 'Degrees the character turns per unit of mouse movement while rotating in controls mode. Higher turns faster.',
-    live = true,
-}) or 8.0
+Config.rotateControlsSensitivity = config
+        and config.number(8.0, {
+            min = 0.5,
+            max = 60.0,
+            label = 'Rotate sensitivity (controls mode)',
+            description = 'Degrees the character turns per unit of mouse movement while rotating in controls mode. Higher turns faster.',
+            live = true,
+        })
+    or 8.0
 
 -- rotateMode = 'controls' only. Used when the game never reports the held mouse
 -- button: the drag then lasts while the mouse keeps moving and ends this long
 -- after it stops. If the button is reported, release ends the drag immediately.
-Config.rotateControlsIdleSeconds = config and config.number(0.4, {
-    min = 0.1, max = 5.0,
-    label = 'Rotate idle end (controls mode)',
-    description = 'If the game cannot see the held mouse button, a controls-mode rotate drag ends this many seconds after the mouse stops moving. Raise it if the drag ends while you hold still.',
-    live = true,
-}) or 0.4
+Config.rotateControlsIdleSeconds = config
+        and config.number(0.4, {
+            min = 0.1,
+            max = 5.0,
+            label = 'Rotate idle end (controls mode)',
+            description = 'If the game cannot see the held mouse button, a controls-mode rotate drag ends this many seconds after the mouse stops moving. Raise it if the drag ends while you hold still.',
+            live = true,
+        })
+    or 0.4
 
 -- rotateMode = 'controls' and 'capture'. Hard stop for one drag, so a missed button
 -- release can never leave the menu stuck without a cursor.
-Config.rotateControlsMaxSeconds = config and config.number(30.0, {
-    min = 2.0, max = 300.0,
-    label = 'Longest single rotate drag (controls and capture modes)',
-    description = 'Safety limit in seconds: a rotate drag in controls or capture mode always ends, and the cursor returns, after this long even if no button release was detected.',
-    live = true,
-}) or 30.0
+Config.rotateControlsMaxSeconds = config
+        and config.number(30.0, {
+            min = 2.0,
+            max = 300.0,
+            label = 'Longest single rotate drag (controls and capture modes)',
+            description = 'Safety limit in seconds: a rotate drag in controls or capture mode always ends, and the cursor returns, after this long even if no button release was detected.',
+            live = true,
+        })
+    or 30.0
 
 -- Menu (NUI) options.
 Config.ui = {
@@ -1064,11 +1341,13 @@ Config.ui = {
             description = 'Shows Hat, Shirt, Pants and Shoes switches on the left of the menu, under My Outfits, that take that item off and put it back so hair, chest hair or a style can be seen. Preview only: nothing is saved or charged and the real clothing comes back when the menu closes. Choose the menus and the switches below.',
             live = true,
         }),
-        services = config and config.list({ 'barber', 'hairdresser' }, config.string('barber'), {
-            label = 'Menus with clothing switches',
-            description = 'Menus that show the preview clothing switches: barber, hairdresser, clothing, creation. Barbers and hairdressers by default.',
-            live = true,
-        }) or { 'barber', 'hairdresser' },
+        services = config
+                and config.list({ 'barber', 'hairdresser' }, config.string('barber'), {
+                    label = 'Menus with clothing switches',
+                    description = 'Menus that show the preview clothing switches: barber, hairdresser, clothing, creation. Barbers and hairdressers by default.',
+                    live = true,
+                })
+            or { 'barber', 'hairdresser' },
         items = {
             hat = boolean(true, {
                 label = 'Hat switch',
@@ -1138,18 +1417,33 @@ Config.camera = {
     -- The fitting-room camera is never lower than this many metres above the
     -- floor under the ped's feet, so the shoes view cannot go under the map.
     -- 0 turns the floor clamp off.
-    minHeightAboveGround = config and config.number(0.15, {
-        min = 0.0, max = 1.0,
-        label = 'Minimum camera height above ground',
-        description = 'Lowest the fitting-room camera may go above the floor, in metres, so the shoes view never ends up underneath the map. 0 disables the limit.',
-        live = true,
-    }) or 0.15,
+    minHeightAboveGround = config
+            and config.number(0.15, {
+                min = 0.0,
+                max = 1.0,
+                label = 'Minimum camera height above ground',
+                description = 'Lowest the fitting-room camera may go above the floor, in metres, so the shoes view never ends up underneath the map. 0 disables the limit.',
+                live = true,
+            })
+        or 0.15,
     zones = {
-        full  = { boneOffset = vector3(0.0, 0.0, 0.0),   camOffset = vector3(0.0, 2.2, 0.3),  fov = 45.0 },
-        face  = { boneOffset = vector3(0.0, 0.0, 0.5),   camOffset = vector3(0.0, 0.65, 0.0), fov = 30.0, track = 'head', trackOffset = 0.04 },
-        torso = { boneOffset = vector3(0.0, 0.0, 0.1),   camOffset = vector3(0.0, 1.3, 0.05), fov = 35.0 },
-        legs  = { boneOffset = vector3(0.0, 0.0, -0.55), camOffset = vector3(0.0, 1.4, 0.05), fov = 35.0 },
-        shoes = { boneOffset = vector3(0.0, 0.0, -1.05), camOffset = vector3(0.0, 1.0, 0.1),  fov = 35.0, track = 'feet', trackOffset = 0.06 },
+        full = { boneOffset = vector3(0.0, 0.0, 0.0), camOffset = vector3(0.0, 2.2, 0.3), fov = 45.0 },
+        face = {
+            boneOffset = vector3(0.0, 0.0, 0.5),
+            camOffset = vector3(0.0, 0.65, 0.0),
+            fov = 30.0,
+            track = 'head',
+            trackOffset = 0.04,
+        },
+        torso = { boneOffset = vector3(0.0, 0.0, 0.1), camOffset = vector3(0.0, 1.3, 0.05), fov = 35.0 },
+        legs = { boneOffset = vector3(0.0, 0.0, -0.55), camOffset = vector3(0.0, 1.4, 0.05), fov = 35.0 },
+        shoes = {
+            boneOffset = vector3(0.0, 0.0, -1.05),
+            camOffset = vector3(0.0, 1.0, 0.1),
+            fov = 35.0,
+            track = 'feet',
+            trackOffset = 0.06,
+        },
     },
     -- Free mouse-wheel zoom, applied as an OFFSET on top of whichever zone
     -- preset is selected (the presets stay jump-to shortcuts). `step` is
@@ -1166,8 +1460,16 @@ Config.camera = {
     -- groups and tattoo groups are looked up by their exact UI names. Arms and
     -- Back fall back to the torso framing because there is no per-limb preset.
     categoryZones = {
-        tops = 'torso', legs = 'legs', shoes = 'shoes', body = 'face', accessories = 'full',
-        Head = 'face', Torso = 'torso', Arms = 'torso', Back = 'torso', Legs = 'legs',
+        tops = 'torso',
+        legs = 'legs',
+        shoes = 'shoes',
+        body = 'face',
+        accessories = 'full',
+        Head = 'face',
+        Torso = 'torso',
+        Arms = 'torso',
+        Back = 'torso',
+        Legs = 'legs',
     },
     -- When true, choosing a category (or a tattoo) jumps the camera to that
     -- category's zone and drops any wheel zoom, so a close-up from one
@@ -1187,47 +1489,57 @@ Config.camera = {
     -- behaviour of starting at an orbit angle of 0 relative to the ped's
     -- heading, which looks side-on or from behind for most headings. The
     -- player can drag to rotate either way. Read each time a menu opens.
-    initialView = config and config.enum('front', {
-        label = 'Starting camera view',
-        description = 'Where the camera starts when a clothing, barber, tattoo or creator menu opens. Front puts it in front of the character, face-on; Previous keeps the old starting angle, which is often side-on.',
-        options = {
-            { value = 'front', label = 'Front (face-on)' },
-            { value = 'current', label = 'Previous behaviour' },
-        },
-        live = true,
-    }) or 'front',
+    initialView = config
+            and config.enum('front', {
+                label = 'Starting camera view',
+                description = 'Where the camera starts when a clothing, barber, tattoo or creator menu opens. Front puts it in front of the character, face-on; Previous keeps the old starting angle, which is often side-on.',
+                options = {
+                    { value = 'front', label = 'Front (face-on)' },
+                    { value = 'current', label = 'Previous behaviour' },
+                },
+                live = true,
+            })
+        or 'front',
     -- Which entry of `zones` the camera starts framing. 'full' shows the whole
     -- body (the widest preset, so the player sees the ped they are about to
     -- dress and can zoom in); use 'face' or 'torso' for a closer start. An
     -- unknown name falls back to 'full'. Read each time a menu opens.
-    initialPreset = config and config.string('full', {
-        label = 'Starting camera preset',
-        description = 'Name of the camera preset used when a menu opens: full, face, torso, legs or shoes. Full shows the whole body face-on. An unknown name uses full.',
-        live = true,
-    }) or 'full',
+    initialPreset = config
+            and config.string('full', {
+                label = 'Starting camera preset',
+                description = 'Name of the camera preset used when a menu opens: full, face, torso, legs or shoes. Full shows the whole body face-on. An unknown name uses full.',
+                live = true,
+            })
+        or 'full',
     -- Orbit rotation speed, tuned for the "smooth, not a jump-cut" illenium-style
     -- feel called for by UX.
     orbitDegPerSec = 90.0,
     -- Time a change of view (position, look-at height, fov, occlusion swing)
     -- takes to settle, in milliseconds. Eased, never a snap, at any frame rate.
-    transitionMs = config and config.number(500, {
-        min = 50, max = 3000,
-        label = 'Camera transition time (ms)',
-        description = 'How long the fitting-room camera takes to move when you pick Face, Torso, Legs, Shoes or Full body. Lower is snappier, higher is slower and smoother.',
-        live = true,
-    }) or 500,
+    transitionMs = config
+            and config.number(500, {
+                min = 50,
+                max = 3000,
+                label = 'Camera transition time (ms)',
+                description = 'How long the fitting-room camera takes to move when you pick Face, Torso, Legs, Shoes or Full body. Lower is snappier, higher is slower and smoother.',
+                live = true,
+            })
+        or 500,
     -- When something (a wall, a counter, a prop) is between the camera and the
     -- character, the camera tries a few angles around the front instead. This is
     -- the furthest it may swing from the front, in degrees; the side and rear
     -- candidates (up to 180) are only tried above 55. Past it, the camera
     -- pulls in instead of going round, so choosing a category never ends up
     -- looking at the back of the character.
-    occlusionMaxSwing = config and config.number(55.0, {
-        min = 0.0, max = 180.0,
-        label = 'Furthest the camera may swing round an obstruction',
-        description = 'Degrees the fitting-room camera may move away from the front of the character to avoid an obstruction. 55 keeps it in front; 180 allows the old behaviour of going round to the side or back.',
-        live = true,
-    }) or 55.0,
+    occlusionMaxSwing = config
+            and config.number(55.0, {
+                min = 0.0,
+                max = 180.0,
+                label = 'Furthest the camera may swing round an obstruction',
+                description = 'Degrees the fitting-room camera may move away from the front of the character to avoid an obstruction. 55 keeps it in front; 180 allows the old behaviour of going round to the side or back.',
+                live = true,
+            })
+        or 55.0,
 }
 
 -- Quick clothing toggles: `/c vest`, `/c pants`, ... take ONE item off and
@@ -1239,7 +1551,6 @@ Config.camera = {
 -- stale and is dropped instead of being restored over their change.
 -- The command name is registered when the resource starts; the other options
 -- are read each time the command is used.
---
 --   enabled      : master switch for the whole feature (no command, no suggestion).
 --   command      : chat command name.
 --   cooldownMs   : minimum time between two uses; 0 disables the cooldown.
@@ -1266,16 +1577,19 @@ Config.quickToggle = {
         label = 'Quick clothing toggles (/c <part>)',
         description = 'Adds a chat command (default /c) with a part argument (vest, shirt, pants, shoes, hat, mask, visor, glasses, ...) that takes that clothing item off and, on a second use, puts it back. Temporary: nothing is saved. Turn off to remove the command and its chat suggestion (applies on the next resource start).',
     }),
-    command = config and config.string('c', {
-        label = 'Quick toggle command name',
-        description = 'Chat command name without the slash. Change it if another resource already uses /c. Applies on the next resource start.',
-    }) or 'c',
+    command = config
+            and config.string('c', {
+                label = 'Quick toggle command name',
+                description = 'Chat command name without the slash. Change it if another resource already uses /c. Applies on the next resource start.',
+            })
+        or 'c',
     chatSuggestion = boolean(true, {
         label = 'Quick toggle chat suggestion',
         description = 'Shows the command and its valid parts in the chat suggestions.',
     }),
     cooldownMs = config and config.integer(1500, {
-        min = 0, max = 60000,
+        min = 0,
+        max = 60000,
         label = 'Quick toggle cooldown (ms)',
         description = 'Minimum time between two uses of the command by one player. 0 disables the cooldown.',
         live = true,
@@ -1316,20 +1630,29 @@ Config.quickToggle = {
     },
     parts = (function()
         local function ids(list)
-            if not config then return list end
+            if not config then
+                return list
+            end
             return config.list(list, config.integer(0, { min = 0 }))
         end
         local function words(list)
-            if not config then return list end
+            if not config then
+                return list
+            end
             return config.list(list, config.string('x'))
         end
         local function comps(list)
-            if not config then return list end
-            return config.list(list, config.object({
-                id = config.integer(0, { min = 0 }),
-                d = config.integer(0, { min = 0 }),
-                t = config.integer(0, { min = 0 }),
-            }))
+            if not config then
+                return list
+            end
+            return config.list(
+                list,
+                config.object({
+                    id = config.integer(0, { min = 0 }),
+                    d = config.integer(0, { min = 0 }),
+                    t = config.integer(0, { min = 0 }),
+                })
+            )
         end
         local head = { animDict = 'clothingtie', animClip = 'try_tie_neutral_a', animMs = 1200 }
         local body = { animDict = 'clothingshirt', animClip = 'try_shirt_positive_a', animMs = 1500 }
@@ -1344,23 +1667,68 @@ Config.quickToggle = {
             def.animDict, def.animClip, def.animMs = anim.animDict, anim.animClip, anim.animMs
             return def
         end
-        local function shirtSet() return { { id = 3, d = 15, t = 0 }, { id = 8, d = 15, t = 0 }, { id = 11, d = 15, t = 0 } } end
+        local function shirtSet()
+            return { { id = 3, d = 15, t = 0 }, { id = 8, d = 15, t = 0 }, { id = 11, d = 15, t = 0 } }
+        end
         local parts = {
-            part({ id = 'vest', label = 'Vest', aliases = { 'kevlar', 'armor', 'armour' }, male = { { id = 9, d = 0, t = 0 } }, female = { { id = 9, d = 0, t = 0 } } }, body),
-            part({ id = 'shirt', label = 'Shirt', aliases = { 'top', 'jacket', 'torso' }, male = shirtSet(), female = shirtSet() }, body),
-            part({ id = 'pants', label = 'Pants', aliases = { 'legs', 'trousers' }, male = { { id = 4, d = 21, t = 0 } }, female = { { id = 4, d = 15, t = 0 } } }, body),
-            part({ id = 'shoes', label = 'Shoes', aliases = { 'feet', 'boots' }, male = { { id = 6, d = 34, t = 0 } }, female = { { id = 6, d = 35, t = 0 } } }, body),
+            part({
+                id = 'vest',
+                label = 'Vest',
+                aliases = { 'kevlar', 'armor', 'armour' },
+                male = { { id = 9, d = 0, t = 0 } },
+                female = { { id = 9, d = 0, t = 0 } },
+            }, body),
+            part({
+                id = 'shirt',
+                label = 'Shirt',
+                aliases = { 'top', 'jacket', 'torso' },
+                male = shirtSet(),
+                female = shirtSet(),
+            }, body),
+            part({
+                id = 'pants',
+                label = 'Pants',
+                aliases = { 'legs', 'trousers' },
+                male = { { id = 4, d = 21, t = 0 } },
+                female = { { id = 4, d = 15, t = 0 } },
+            }, body),
+            part({
+                id = 'shoes',
+                label = 'Shoes',
+                aliases = { 'feet', 'boots' },
+                male = { { id = 6, d = 34, t = 0 } },
+                female = { { id = 6, d = 35, t = 0 } },
+            }, body),
             part({ id = 'hat', label = 'Hat', aliases = { 'helmet', 'cap' }, props = { 0 } }, head),
-            part({ id = 'mask', label = 'Mask', male = { { id = 1, d = 0, t = 0 } }, female = { { id = 1, d = 0, t = 0 } } }, head),
+            part({
+                id = 'mask',
+                label = 'Mask',
+                male = { { id = 1, d = 0, t = 0 } },
+                female = { { id = 1, d = 0, t = 0 } },
+            }, head),
             part({ id = 'visor', label = 'Visor', visor = true, props = { 0 } }, head),
             part({ id = 'glasses', label = 'Glasses', aliases = { 'glass', 'shades' }, props = { 1 } }, head),
-            part({ id = 'bag', label = 'Bag', aliases = { 'backpack' }, male = { { id = 5, d = 0, t = 0 } }, female = { { id = 5, d = 0, t = 0 } } }, body),
-            part({ id = 'chain', label = 'Neck item', aliases = { 'neck', 'necklace', 'tie' }, male = { { id = 7, d = 0, t = 0 } }, female = { { id = 7, d = 0, t = 0 } } }, head),
+            part({
+                id = 'bag',
+                label = 'Bag',
+                aliases = { 'backpack' },
+                male = { { id = 5, d = 0, t = 0 } },
+                female = { { id = 5, d = 0, t = 0 } },
+            }, body),
+            part({
+                id = 'chain',
+                label = 'Neck item',
+                aliases = { 'neck', 'necklace', 'tie' },
+                male = { { id = 7, d = 0, t = 0 } },
+                female = { { id = 7, d = 0, t = 0 } },
+            }, head),
             part({ id = 'ears', label = 'Earrings', aliases = { 'earrings', 'ear' }, props = { 2 } }, head),
             part({ id = 'watch', label = 'Watch', props = { 6 } }, body),
             part({ id = 'bracelet', label = 'Bracelet', props = { 7 } }, body),
         }
-        if not config then return parts end
+        if not config then
+            return parts
+        end
         local component = config.object({
             id = config.integer(0, { min = 0 }),
             d = config.integer(0, { min = 0 }),
@@ -1409,11 +1777,13 @@ Config.closeWhenDowned = {
         description = 'When enabled, menus cannot be opened while the player is in last stand or dead. Only applies while "Close appearance menus when the player goes down" is on.',
         live = true,
     }),
-    checkIntervalMs = config and config.integer(250, {
-        label = 'Downed watchdog interval (ms)',
-        description = 'Only used when kora_lib has no cache module: how often, while a menu is open, the downed / dead state is polled. With the cache, menus close on its death event and the state bag without polling.',
-        min = 50,
-    }) or 250,
+    checkIntervalMs = config
+            and config.integer(250, {
+                label = 'Downed watchdog interval (ms)',
+                description = 'Only used when kora_lib has no cache module: how often, while a menu is open, the downed / dead state is polled. With the cache, menus close on its death event and the state bag without polling.',
+                min = 50,
+            })
+        or 250,
 }
 
 -- Registers this resource-owned configuration with kora_lib without changing its public Config table.
@@ -1440,13 +1810,17 @@ if Kora and Kora.config and Kora.config.adopt then
             keyType = 'integer',
             live = true,
             label = ('Starter outfit clothing (%s)'):format(gender),
-            description = ('Maps GTA clothing component IDs to the drawable (d) and texture (t) a new %s character starts in. Components not listed start on drawable 0. Add only valid non-negative component, drawable and texture IDs.'):format(gender),
+            description = ('Maps GTA clothing component IDs to the drawable (d) and texture (t) a new %s character starts in. Components not listed start on drawable 0. Add only valid non-negative component, drawable and texture IDs.'):format(
+                gender
+            ),
         })
         starter.props = Kora.config.map(starter.props, tattooStripItem, {
             keyType = 'integer',
             live = true,
             label = ('Starter outfit props (%s)'):format(gender),
-            description = ('Maps GTA prop slot IDs (0 hat, 1 glasses, 2 ears, 6 watch, 7 bracelet) to the drawable (d) and texture (t) a new %s character starts with. Slots not listed start empty.'):format(gender),
+            description = ('Maps GTA prop slot IDs (0 hat, 1 glasses, 2 ears, 6 watch, 7 bracelet) to the drawable (d) and texture (t) a new %s character starts with. Slots not listed start empty.'):format(
+                gender
+            ),
         })
     end
     local visorPair = Kora.config.integer(0, { min = 0 })

@@ -77,7 +77,9 @@ local MID_SPINE_BONE = 24816 -- SKEL_Spine1
 -- fallback keeps the camera usable for a model with an incomplete skeleton.
 local function cameraAnchor(ped)
     local anchor = GetPedBoneCoords(ped, MID_SPINE_BONE, 0.0, 0.0, 0.0)
-    if anchor and anchor.x and anchor.y and anchor.z then return anchor end
+    if anchor and anchor.x and anchor.y and anchor.z then
+        return anchor
+    end
     return GetEntityCoords(ped)
 end
 
@@ -90,11 +92,11 @@ end
 --   ground   : the floor under the feet      margin    : look-at headroom below `high`
 -- All are metres relative to the anchor. The defaults only apply where no
 -- measurement is possible.
-local HEAD_BONE = 31086      -- SKEL_Head
-local L_FOOT_BONE = 14201    -- SKEL_L_Foot
-local R_FOOT_BONE = 52301    -- SKEL_R_Foot
-local HEAD_TOP = 0.12        -- skull top above the head bone
-local FOOT_SOLE = 0.1        -- floor below the foot bones
+local HEAD_BONE = 31086 -- SKEL_Head
+local L_FOOT_BONE = 14201 -- SKEL_L_Foot
+local R_FOOT_BONE = 52301 -- SKEL_R_Foot
+local HEAD_TOP = 0.12 -- skull top above the head bone
+local FOOT_SOLE = 0.1 -- floor below the foot bones
 
 -- The face centre sits about this far below the top of the head (box fallback).
 local HEAD_MARGIN = 0.15
@@ -108,9 +110,13 @@ end
 -- Bone-derived bounds, or nil when the skeleton readings are not plausible (a
 -- ped that has not finished streaming reports zero vectors).
 local function boneBounds(anchorZ, headZ, leftFootZ, rightFootZ)
-    if not (headZ and leftFootZ and rightFootZ) then return nil end
+    if not (headZ and leftFootZ and rightFootZ) then
+        return nil
+    end
     local footZ = math.min(leftFootZ, rightFootZ)
-    if headZ - footZ < 0.5 then return nil end
+    if headZ - footZ < 0.5 then
+        return nil
+    end
     return {
         low = footZ - FOOT_SOLE - anchorZ,
         ground = footZ - FOOT_SOLE - anchorZ,
@@ -145,9 +151,13 @@ local function measurePedBounds(ped)
     end
 
     pedBounds.head, pedBounds.feet, pedBounds.margin = nil, nil, HEAD_MARGIN
-    if type(GetModelDimensions) ~= 'function' then return false end
+    if type(GetModelDimensions) ~= 'function' then
+        return false
+    end
     local minimum, maximum = GetModelDimensions(GetEntityModel(ped))
-    if not minimum or not maximum then return false end
+    if not minimum or not maximum then
+        return false
+    end
 
     local root = GetEntityCoords(ped)
     pedBounds.low = root.z + minimum.z - anchor.z
@@ -176,9 +186,13 @@ local function remeasure()
 end
 
 local function movedFrom(root, ped)
-    if not root or type(GetEntityCoords) ~= 'function' then return false end
+    if not root or type(GetEntityCoords) ~= 'function' then
+        return false
+    end
     local now = GetEntityCoords(ped)
-    if not (now and now.x and now.y and now.z) then return false end
+    if not (now and now.x and now.y and now.z) then
+        return false
+    end
     local dx, dy, dz = now.x - root.x, now.y - root.y, now.z - root.z
     return dx * dx + dy * dy + dz * dz > MOVED_EPSILON * MOVED_EPSILON
 end
@@ -215,7 +229,9 @@ end
 -- solved for, so the camera stays on the same side of the ped for the whole
 -- session whatever the ped's heading does afterwards.
 local function frameHeading(ped)
-    if held.heading and (Config.camera.holdStill ~= false and held.ped == ped or turnsPed()) then return held.heading end
+    if held.heading and (Config.camera.holdStill ~= false and held.ped == ped or turnsPed()) then
+        return held.heading
+    end
     return GetEntityHeading(ped)
 end
 
@@ -233,16 +249,28 @@ local function exists(ped)
 end
 
 local function setAmbientAnims(ped, enabled)
-    if not exists(ped) then return end
-    if type(SetPedCanPlayAmbientAnims) == 'function' then SetPedCanPlayAmbientAnims(ped, enabled) end
-    if type(SetPedCanPlayAmbientBaseAnims) == 'function' then SetPedCanPlayAmbientBaseAnims(ped, enabled) end
+    if not exists(ped) then
+        return
+    end
+    if type(SetPedCanPlayAmbientAnims) == 'function' then
+        SetPedCanPlayAmbientAnims(ped, enabled)
+    end
+    if type(SetPedCanPlayAmbientBaseAnims) == 'function' then
+        SetPedCanPlayAmbientBaseAnims(ped, enabled)
+    end
 end
 
 local function holdPed(ped)
-    if not exists(ped) then return end
+    if not exists(ped) then
+        return
+    end
     setAmbientAnims(ped, false)
-    if type(TaskStandStill) == 'function' then TaskStandStill(ped, -1) end
-    if type(SetPedCanHeadIk) == 'function' then SetPedCanHeadIk(ped, false) end
+    if type(TaskStandStill) == 'function' then
+        TaskStandStill(ped, -1)
+    end
+    if type(SetPedCanHeadIk) == 'function' then
+        SetPedCanHeadIk(ped, false)
+    end
     stilledPed = ped
 end
 
@@ -250,8 +278,12 @@ end
 -- own animation: clearing tasks would stand it up for a moment. kora_ambulance's
 -- emsDown bag is 'laststand' or 'dead' while down and false (never true) alive.
 local function pedDown(ped)
-    if type(IsPedDeadOrDying) == 'function' and IsPedDeadOrDying(ped, true) then return true end
-    if type(IsPedRagdoll) == 'function' and IsPedRagdoll(ped) then return true end
+    if type(IsPedDeadOrDying) == 'function' and IsPedDeadOrDying(ped, true) then
+        return true
+    end
+    if type(IsPedRagdoll) == 'function' and IsPedRagdoll(ped) then
+        return true
+    end
     local state = LocalPlayer and LocalPlayer.state
     local down = state and state.emsDown
     return down ~= nil and down ~= false and down ~= 'alive'
@@ -260,10 +292,16 @@ end
 local function releasePed()
     local ped = stilledPed
     stilledPed = nil
-    if not exists(ped) then return end
+    if not exists(ped) then
+        return
+    end
     setAmbientAnims(ped, true)
-    if type(SetPedCanHeadIk) == 'function' then SetPedCanHeadIk(ped, true) end
-    if type(ClearPedTasks) == 'function' and not pedDown(ped) then ClearPedTasks(ped) end
+    if type(SetPedCanHeadIk) == 'function' then
+        SetPedCanHeadIk(ped, true)
+    end
+    if type(ClearPedTasks) == 'function' and not pedDown(ped) then
+        ClearPedTasks(ped)
+    end
 end
 
 -- Keeps a camera height at least `minAbove` metres above the floor
@@ -280,10 +318,15 @@ end
 local function zoneHeights(zoneCfg)
     local base = zoneCfg.boneOffset.z
     local tracked = zoneCfg.track == 'head' and pedBounds.head or zoneCfg.track == 'feet' and pedBounds.feet
-    if tracked then base = tracked + (zoneCfg.trackOffset or 0.0) end
+    if tracked then
+        base = tracked + (zoneCfg.trackOffset or 0.0)
+    end
 
     local target = clamp(base, pedBounds.low, pedBounds.high - pedBounds.margin)
-    local lowest = math.min(pedBounds.high, math.max(pedBounds.low, pedBounds.ground + (Config.camera.minHeightAboveGround or 0.0)))
+    local lowest = math.min(
+        pedBounds.high,
+        math.max(pedBounds.low, pedBounds.ground + (Config.camera.minHeightAboveGround or 0.0))
+    )
     local height = clamp(target + zoneCfg.camOffset.z, lowest, pedBounds.high)
     return target, height
 end
@@ -295,24 +338,39 @@ local function floorZ(anchor, camX, camY)
     local floor = anchor.z + pedBounds.ground
     if type(GetGroundZFor_3dCoord) == 'function' then
         local found, groundZ = GetGroundZFor_3dCoord(camX, camY, anchor.z, false)
-        if found and groundZ and math.abs(groundZ - floor) < 1.0 then floor = math.max(floor, groundZ) end
+        if found and groundZ and math.abs(groundZ - floor) < 1.0 then
+            floor = math.max(floor, groundZ)
+        end
     end
     return floor
 end
 
 local function traceCameraPath(subject, candidate)
     local handle = StartShapeTestCapsule(
-        subject.x, subject.y, subject.z,
-        candidate.x, candidate.y, candidate.z,
-        CAMERA_TRACE_RADIUS, CAMERA_TRACE_FLAGS, pedRef or 0, 7
+        subject.x,
+        subject.y,
+        subject.z,
+        candidate.x,
+        candidate.y,
+        candidate.z,
+        CAMERA_TRACE_RADIUS,
+        CAMERA_TRACE_FLAGS,
+        pedRef or 0,
+        7
     )
-    if not handle or handle == 0 then return nil end
+    if not handle or handle == 0 then
+        return nil
+    end
 
     local deadline = GetGameTimer() + 250
     repeat
         local status, hit, impact = GetShapeTestResult(handle)
-        if status == 2 then return hit == true or hit == 1, impact end
-        if status == 0 then return nil end
+        if status == 2 then
+            return hit == true or hit == 1, impact
+        end
+        if status == 0 then
+            return nil
+        end
         Wait(0)
     until GetGameTimer() >= deadline
     return nil
@@ -329,7 +387,9 @@ local function candidatePoint(pedCoords, heading, radius, height, angle, lift)
 end
 
 local function resolveOcclusion()
-    if not (pedRef and DoesEntityExist(pedRef)) then return end
+    if not (pedRef and DoesEntityExist(pedRef)) then
+        return
+    end
 
     local zoneCfg = Config.camera.zones[target.zone] or Config.camera.zones.full
     local pedCoords = frameAnchor(pedRef)
@@ -361,7 +421,9 @@ local function resolveOcclusion()
                 occlusion.angle, occlusion.lift, occlusion.radiusScale = angle, lift, 1.0
                 return
             end
-            if blocked and not firstImpact then firstImpact = impact end
+            if blocked and not firstImpact then
+                firstImpact = impact
+            end
         end
     end
 
@@ -400,7 +462,9 @@ end
 -- Config.camera.initialView: 'front' faces the ped's face, anything else keeps
 -- the historical angle of 0 relative to the ped's heading.
 local function initialAngle(heading)
-    if Config.camera.initialView == 'current' then return 0.0 end
+    if Config.camera.initialView == 'current' then
+        return 0.0
+    end
     return frontAngle(heading)
 end
 
@@ -408,17 +472,23 @@ end
 -- configured name is not one of Config.camera.zones.
 local function initialZone()
     local name = Config.camera.initialPreset
-    if type(name) == 'string' and Config.camera.zones[name] then return name end
+    if type(name) == 'string' and Config.camera.zones[name] then
+        return name
+    end
     return 'full'
 end
 
 function Camera.start(ped)
-    if cam then Camera.stop() end
+    if cam then
+        Camera.stop()
+    end
     pedRef = ped
     active = true
     held.ped = nil
     frameAnchor(ped)
-    if Config.camera.holdStill ~= false then holdPed(ped) end
+    if Config.camera.holdStill ~= false then
+        holdPed(ped)
+    end
 
     local zone = initialZone()
     local first = Config.camera.zones[zone]
@@ -482,14 +552,21 @@ function Camera.start(ped)
                 local heading = frameHeading(pedRef)
                 local targetHeight = pedCoords.z + state.look
                 local camPoint = candidatePoint(
-                    pedCoords, heading,
-                    state.radius * applied.radiusScale, state.height,
-                    state.angle + applied.angle, applied.lift
+                    pedCoords,
+                    heading,
+                    state.radius * applied.radiusScale,
+                    state.height,
+                    state.angle + applied.angle,
+                    applied.lift
                 )
 
                 local camZ = camPoint.z
                 if (Config.camera.minHeightAboveGround or 0.0) > 0.0 then
-                    camZ = clampAboveGround(camZ, floorZ(pedCoords, camPoint.x, camPoint.y), Config.camera.minHeightAboveGround)
+                    camZ = clampAboveGround(
+                        camZ,
+                        floorZ(pedCoords, camPoint.x, camPoint.y),
+                        Config.camera.minHeightAboveGround
+                    )
                 end
 
                 SetCamCoord(cam, camPoint.x, camPoint.y, camZ)
@@ -504,7 +581,9 @@ end
 
 ---@param zone string one of Config.camera.zones' keys
 function Camera.setZone(zone)
-    if not Config.camera.zones[zone] then return end
+    if not Config.camera.zones[zone] then
+        return
+    end
     target.zone = zone
     -- The ped may have settled since the menu opened; frame the new view from
     -- a fresh reading of its bones.
@@ -522,7 +601,9 @@ end
 ---@param deltaDeg number added to the current orbit angle (positive = clockwise)
 function Camera.rotate(deltaDeg)
     deltaDeg = tonumber(deltaDeg) or 0.0
-    if turnsPed() then return Camera.rotatePed(-deltaDeg) end
+    if turnsPed() then
+        return Camera.rotatePed(-deltaDeg)
+    end
     target.angle = (target.angle + deltaDeg) % 360.0
 end
 
@@ -533,7 +614,9 @@ end
 ---@param deltaDeg number
 function Camera.rotatePed(deltaDeg)
     deltaDeg = tonumber(deltaDeg)
-    if not deltaDeg or deltaDeg ~= deltaDeg or not exists(pedRef) or type(SetEntityHeading) ~= 'function' then return end
+    if not deltaDeg or deltaDeg ~= deltaDeg or not exists(pedRef) or type(SetEntityHeading) ~= 'function' then
+        return
+    end
     SetEntityHeading(pedRef, (GetEntityHeading(pedRef) + deltaDeg) % 360.0)
     pedTurned = true
 end
@@ -552,14 +635,18 @@ end
 ---@return string
 function Camera.setCategory(category)
     local zone = Config.camera.categoryZones[category]
-    if Config.camera.resetOnCategoryChange and zone then Camera.setZone(zone) end
+    if Config.camera.resetOnCategoryChange and zone then
+        Camera.setZone(zone)
+    end
     return target.zone
 end
 
 ---@param delta number wheel notches; negative pulls the camera towards the ped
 function Camera.zoom(delta)
     delta = tonumber(delta)
-    if not delta or delta ~= delta then return end
+    if not delta or delta ~= delta then
+        return
+    end
 
     local bounds = Config.camera.zoom
     local zoneCfg = Config.camera.zones[target.zone] or Config.camera.zones.full
@@ -581,7 +668,9 @@ end
 
 function Camera.stop()
     active = false
-    if pedTurned and held.heading and exists(pedRef) then SetEntityHeading(pedRef, held.heading) end
+    if pedTurned and held.heading and exists(pedRef) then
+        SetEntityHeading(pedRef, held.heading)
+    end
     pedTurned = false
     releasePed()
     if cam then
@@ -607,8 +696,12 @@ if Config.testMode then
     Camera._testRuntime = {
         goalRadius = goalRadius,
         lerpAngle = lerpAngle,
-        zoomOffset = function() return target.zoomOffset end,
-        zone = function() return target.zone end,
+        zoomOffset = function()
+            return target.zoomOffset
+        end,
+        zone = function()
+            return target.zone
+        end,
         zoneHeights = zoneHeights,
         setPedBounds = function(low, high)
             pedBounds.low, pedBounds.high, pedBounds.ground = low, high, low
@@ -617,16 +710,24 @@ if Config.testMode then
         boneBounds = boneBounds,
         setBoneBounds = function(anchorZ, headZ, leftZ, rightZ)
             local bounds = boneBounds(anchorZ, headZ, leftZ, rightZ)
-            if bounds then applyBounds(bounds) end
+            if bounds then
+                applyBounds(bounds)
+            end
             return bounds ~= nil
         end,
         clampAboveGround = clampAboveGround,
-        setZoomOffset = function(value) target.zoomOffset = value end,
-        targetAngle = function() return target.angle end,
+        setZoomOffset = function(value)
+            target.zoomOffset = value
+        end,
+        targetAngle = function()
+            return target.angle
+        end,
         frontAngle = frontAngle,
         initialAngle = initialAngle,
         initialZone = initialZone,
-        setAngles = function(live, goal) state.angle, target.angle = live, goal end,
+        setAngles = function(live, goal)
+            state.angle, target.angle = live, goal
+        end,
         frameAnchor = frameAnchor,
         settleRate = settleRate,
     }
